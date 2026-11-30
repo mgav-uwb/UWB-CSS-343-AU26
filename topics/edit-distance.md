@@ -1,10 +1,10 @@
 <!--
   TOPIC · Edit distance.
-  Teaches: the problem (kitten to sitting: 3); the recurrence derived from the last operation; why a match takes the diagonal (neighbours differ by at most 1); base row and column; the table and its four kinds of cell drawn; two cells by hand; the table in C++; the edit-distance demo; the edit script read back; a worksheet (STOP to TOPS: delete S, match T O P, insert S, distance 2); several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
+  Teaches: the problem (kitten to sitting: 3); the shape of an optimum (a shortest script deletes, inserts or replaces the last characters; the rest is shortest); a table of distances (D[i][j] in words, CAT to CUT cells); base row and column; delete or insert, and replace or match, each with what happens, the work left, the cost and a CAT / CUT example; putting it together (each edit's table direction); a match needs no min (neighbours differ by at most 1); the table and its four kinds of cell drawn; the table in C++; the edit-distance demo; the edit script read back; a worksheet (STOP to TOPS: delete S, match T O P, insert S, distance 2); several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
   Needs:   longest common subsequence, knapsack (std::max and std::min).
   Demos:   edit-distance (registry slug); figures dp-ed-table, dp-ed-cases, dp-ed-stop, dp-ed-ab, dp-ed-weighted (tools/gen-dp-figures.mjs)
   Program: code/edit-distance/edit.cpp
-  Budget:  ~42 min, 17 slides.
+  Budget:  ~46 min, 20 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 2.
 -->
 
@@ -28,26 +28,29 @@ The fewest single-character **edits** that turn string $a$ into string $b$:
 
 --
 
-## Derive it: the last operation
+## The shape of an optimum
 
-An optimal script turning $a[0..i)$ into $b[0..j)$ ends with one of:
+Take a shortest script turning $a[0..i)$ into $b[0..j)$. With the **last** characters it either
 
-- **delete** $a[i-1]$: then turn $a[0..i-1)$ into $b[0..j)$
-- **insert** $b[j-1]$: then $a[0..i)$ into $b[0..j-1)$
-- **replace** $a[i-1]$ by $b[j-1]$, or keep it **free** if they are equal: then $a[0..i-1)$ into $b[0..j-1)$
+- **deletes** $a[i-1]$
+- **inserts** $b[j-1]$ at the end
+- **replaces** $a[i-1]$ by $b[j-1]$, free if they are equal
 
-$$D[i][j] = \begin{cases} D[i-1][j-1] & \text{equal} \\\\ 1 + \min(D[i-1][j],\\ D[i][j-1],\\ D[i-1][j-1]) & \text{else} \end{cases}$$
+Either way, the rest is a shortest script for shorter prefixes, or a shorter rest would make a shorter script.
 
 --
 
-## Why a match takes the diagonal
+## A table of distances
 
-On a match the code takes $D[i-1][j-1]$ with **no** min. It can never lose:
+Let's build a table: cell $D[i][j]$ is the fewest edits that turn the first $i$ characters of $a$, $a[0..i)$, into the first $j$ of $b$, $b[0..j)$.
 
-- one more character changes the distance by at most 1, so neighbouring cells differ by **at most 1**
-- so $D[i-1][j-1] \le D[i-1][j] + 1$ and $D[i-1][j-1] \le D[i][j-1] + 1$
+| $i$ | $j$ | prefixes | a shortest script | $D[i][j]$ |
+| --: | --: | --- | --- | --: |
+| 1 | 1 | `C` → `C` | nothing | 0 |
+| 2 | 2 | `CA` → `CU` | replace A by U | 1 |
+| 3 | 3 | `CAT` → `CUT` | replace A by U | 1 |
 
-The free diagonal is at least as good as either other option.
+The answer is $D[m][n]$. The shape says how to extend it: from the cells for shorter prefixes.
 
 --
 
@@ -57,6 +60,55 @@ The free diagonal is at least as good as either other option.
 - $D[0][j] = j$: turning nothing into $j$ characters takes $j$ inserts
 
 The first row and column count, unlike LCS's zeros.
+
+--
+
+## Delete, or insert
+
+| | delete $a[i-1]$ | insert $b[j-1]$ |
+| --- | --- | --- |
+| what happens | remove $a$'s last character | append $b[j-1]$ to $a$'s prefix |
+| work left | $a[0..i-1)$ into $b[0..j)$ | $a[0..i)$ into $b[0..j-1)$ |
+| cost | $1 + D[i-1][j]$ | $1 + D[i][j-1]$ |
+| example | `CAT` → `CU`: $1 + D[2][2] = 2$ | `CA` → `CUT`: $1 + D[2][2] = 2$ |
+
+--
+
+## Replace, or match for free
+
+| | match | replace |
+| --- | --- | --- |
+| when | $a[i-1] = b[j-1]$ | $a[i-1] \ne b[j-1]$ |
+| what happens | nothing to do | swap in $b[j-1]$ |
+| work left | $a[0..i-1)$ into $b[0..j-1)$ | the same |
+| cost | $0 + D[i-1][j-1]$ | $1 + D[i-1][j-1]$ |
+| example | `CAT` → `CUT`: $D[2][2] = 1$ | `CA` → `CU`: $1 + D[1][1] = 1$ |
+
+--
+
+## Putting it together
+
+$$D[i][j] = \begin{cases} \text{up-left} & a[i-1] = b[j-1] \\\\ 1 + \min(\text{up}, \text{left}, \text{up-left}) & \text{otherwise} \end{cases}$$
+
+| in the table | cell | edit |
+| --- | --- | --- |
+| **up** | $D[i-1][j]$ | delete $a[i-1]$ |
+| **left** | $D[i][j-1]$ | insert $b[j-1]$ |
+| **up-left** | $D[i-1][j-1]$ | replace, or match for free |
+
+`CA` → `CU`: $D[2][2] = 1 + \min(1, 1, 0) = 1$. `CAT` → `CUT`: $D[3][3] = D[2][2] = 1$.
+
+--
+
+## A match needs no min
+
+On a match the code takes $D[i-1][j-1]$ with **no** min. It can never lose:
+
+One more character changes the distance by at most 1, so neighbouring cells differ by **at most 1**:
+
+$$\begin{aligned} D[i-1][j-1] &\le D[i-1][j] + 1 \\\\ D[i-1][j-1] &\le D[i][j-1] + 1 \end{aligned}$$
+
+The free diagonal is at least as good as either other option.
 
 --
 
@@ -82,20 +134,6 @@ The first row and column count, unlike LCS's zeros.
    a replace: 1 + the diagonal
    a delete: 1 + the cell above
    an insert: 1 + the cell to the left"></div>
-
---
-
-## Two cells by hand
-
-`k` → `s`, and k ≠ s:
-
-$$D[1][1] = 1 + \min(D[0][1], D[1][0], D[0][0]) = 1 + \min(1, 1, 0) = 1$$
-
-`ki` → `s`, and i ≠ s:
-
-$$D[2][1] = 1 + \min(D[1][1], D[2][0], D[1][0]) = 1 + \min(1, 2, 1) = 2$$
-
-The first is one replace; the second, a replace and a delete.
 
 --
 
