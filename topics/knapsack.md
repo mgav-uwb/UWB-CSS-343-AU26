@@ -1,10 +1,10 @@
 <!--
   TOPIC · The 0/1 knapsack.
-  Teaches: the problem (items A to D, W = 5); greedy by value per weight fails (P, Q, R at W = 6); 2^n subsets against (n + 1)(W + 1) cells; a table of best values (K[i][w] defined in words, three example cells, how do we extend it?); the base cases row 0 and column 0; option A, skip item i (why, result K[i-1][w], K[2][5] and the forced skip at K[3][3]); option B, take item i if it fits (why, result value_i + K[i-1][w - weight_i], K[2][5]); putting it together (skip when it does not fit, else the max; each option's table direction; row by row); its correctness by exchange; the table and its four kinds of cell drawn; a practice cell; std::max; the table in C++ with 0-based item vectors (row i reads value[i-1]); the knapsack demo; the walk back, std::reverse and its C++; a tie keeps the skip (W = 7: B and C, not A and D); the unbounded variant; the cost and why Theta(nW) is pseudo-polynomial.
+  Teaches: the problem (items A to D, W = 5); greedy by value per weight fails (P, Q, R at W = 6); 2^n subsets against (n + 1)(W + 1) cells; the shape of an optimum first (item i out: the rest is a best packing of i - 1 items within w; item i in: within w - weight_i; A and B within 5); a table of best values (K[i][w] defined in words, three example cells, how do we extend it?); the base cases row 0 and column 0; option A, skip item i (why, result K[i-1][w], K[2][5] and the forced skip at K[3][3]); option B, take item i if it fits (why, result value_i + K[i-1][w - weight_i], K[2][5]); putting it together (an optimum has one of the two shapes, so keep the larger; each option's table direction; row by row); the table and its four kinds of cell drawn; a practice cell; std::max; the table in C++ with 0-based item vectors (row i reads value[i-1]); the knapsack demo; the walk back, std::reverse and its C++; a tie keeps the skip (W = 7: B and C, not A and D); the unbounded variant; fewer copies, a bigger table (unbounded: W + 1 cells and Theta(W) memory to read back; 0/1: (n + 1)(W + 1) and Theta(nW); same Theta(nW) time; W = 7: 10 from 8 cells against 9 from 40); the cost and why Theta(nW) is pseudo-polynomial.
   Needs:   the dynamic-programming method, rod cutting, longest common subsequence; Lecture 14's greedy knapsack.
   Demos:   knapsack (registry slug); figures dp-knap-table, dp-knap-cases (tools/gen-dp-figures.mjs)
   Program: code/knapsack/knapsack.cpp
-  Budget:  ~46 min, 22 slides.
+  Budget:  ~48 min, 23 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 1.
 -->
 
@@ -50,6 +50,17 @@ The table wins when $W$ is modest. The end of this topic says what "modest" mean
 
 --
 
+## The shape of an optimum
+
+Take a best packing $S$ of the first $i$ items within capacity $w$. Look at the **last** item, $i$:
+
+- $i \notin S$: $S$ is a best packing of the first $i - 1$ items within $w$
+- $i \in S$: $S$ without $i$ is a best packing of the first $i - 1$ items within $w - \text{weight}\_i$, or a better rest would make a better $S$
+
+A and B within 5: the best, $\lbrace A, B \rbrace$, holds B, so $\lbrace A \rbrace$ is the best of A alone within $5 - 3 = 2$.
+
+--
+
 ## A table of best values
 
 Let's build a table: cell $K[i][w]$ is the most value a subset of the **first $i$ items** can have within capacity $w$.
@@ -60,7 +71,7 @@ Let's build a table: cell $K[i][w]$ is the most value a subset of the **first $i
 | 2 | 5 | A, B | A, B | 7 |
 | 4 | 5 | A, B, C, D | A, B | 7 |
 
-The answer is $K[n][W]$. **How do we extend it**: knowing the cells for fewer items, what is $K[i][w]$?
+The answer is $K[n][W]$. The shape says how to extend it: $K[i][w]$ needs only cells for the first $i - 1$ items.
 
 --
 
@@ -75,7 +86,7 @@ Every other cell looks at **item $i$**, the last item in play: skip it or take i
 
 ## Option A: skip item $i$
 
-**Why**: it is too heavy ($\text{weight}\_i > w$), or leaving it out is worth more.
+The first shape, $i \notin S$. **Why**: it does not fit, or leaving it out is worth more.
 
 **Result**: the capacity stays $w$, and the best is the best of the first $i - 1$ items at that capacity:
 
@@ -87,7 +98,7 @@ At $K[2][5]$, skip B: $K[1][5] = 3$, A alone. At $K[3][3]$, C weighs 4 > 3: skip
 
 ## Option B: take item $i$, if it fits
 
-**Why**: $\text{weight}\_i \le w$, and taking it is worth more.
+The second shape, $i \in S$. **Why**: $\text{weight}\_i \le w$, and taking it is worth more.
 
 **Result**: gain $\text{value}\_i$; it uses $\text{weight}\_i$ of the capacity; fill the rest, $w - \text{weight}\_i$, with the best of the first $i - 1$ items:
 
@@ -99,7 +110,7 @@ At $K[2][5]$, take B: $4 + K[1][2] = 4 + 3 = 7$, B and A.
 
 ## Putting it together
 
-Keep the larger option; row 0 and column 0 are 0:
+Keep the larger of the two shapes:
 
 $$K[i][w] = \begin{cases} \text{skip} & \text{weight}\_i > w \\\\ \max(\text{skip}, \text{take}) & \text{otherwise} \end{cases}$$
 
@@ -109,17 +120,6 @@ $$K[i][w] = \begin{cases} \text{skip} & \text{weight}\_i > w \\\\ \max(\text{ski
 | take | $\text{value}\_i + K[i-1][w - \text{weight}\_i]$ | **up**, **left** $\text{weight}\_i$ |
 
 $K[2][5] = \max(3, 7) = 7$. Each row reads the row above: fill **row by row**.
-
---
-
-## Why take-or-skip is correct
-
-Let $S$ be an optimal packing of items $1..i$ within $w$.
-
-- item $i \notin S$: $S$ packs items $1..i-1$ within $w$, so its value is at most $K[i-1][w]$
-- item $i \in S$: removing it leaves a packing of $1..i-1$ within $w - \text{weight}\_i$; if that rest were not optimal, a better rest would improve $S$
-
-So every optimum is one of the two options, and the max finds it.
 
 --
 
@@ -276,6 +276,19 @@ $W = 7$. A and D weigh 7 and are worth 9; so are B and C. Which pair does the wa
 | bounded | at most $c\_i$ copies | a loop over the count |
 
 Coin change, the fewest coins for an amount, is the unbounded knapsack with a min.
+
+--
+
+## Fewer copies, a bigger table
+
+| | unbounded | 0/1 |
+| --- | --- | --- |
+| a cell needs | $w$ | $i$ **and** $w$ |
+| cells | $W + 1$ | $(n + 1)(W + 1)$ |
+| memory for the items | $\Theta(W)$ | $\Theta(nW)$ |
+| $W = 7$, A to D | 8 cells: **10** | 40 cells: **9** |
+
+Both take $\Theta(nW)$ time. Unbounded packs A, A, B. The **limit** costs memory: a used item must be remembered.
 
 --
 
