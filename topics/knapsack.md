@@ -52,6 +52,8 @@ The table wins when $W$ is modest. The end of this topic says what "modest" mean
 
 ## The shape of an optimum
 
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table><p>W = 5</p></div>
+
 Take a best packing $S$ of the first $i$ items within capacity $w$. Look at the **last** item, $i$:
 
 - $i \notin S$: $S$ is a best packing of the first $i - 1$ items within $w$
@@ -62,6 +64,8 @@ A and B within 5: the best, $\lbrace A, B \rbrace$, holds B, so $\lbrace A \rbra
 --
 
 ## A table of best values
+
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table></div>
 
 Let's build a table: cell $K[i][w]$ is the most value a subset of the **first $i$ items** can have within capacity $w$.
 
@@ -86,6 +90,8 @@ Every other cell looks at **item $i$**, the last item in play: skip it or take i
 
 ## Option A: skip item $i$
 
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table></div>
+
 The first shape, $i \notin S$. **Why**: it does not fit, or leaving it out is worth more.
 
 **Result**: the capacity stays $w$, and the best is the best of the first $i - 1$ items at that capacity:
@@ -97,6 +103,8 @@ At $K[2][5]$, skip B: $K[1][5] = 3$, A alone. At $K[3][3]$, C weighs 4 > 3: skip
 --
 
 ## Option B: take item $i$, if it fits
+
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table></div>
 
 The second shape, $i \in S$. **Why**: $\text{weight}\_i \le w$, and taking it is worth more.
 
@@ -149,6 +157,8 @@ Row by row; each cell is the larger of **skip** (straight up) and **take** (up, 
 --
 
 ## Worksheet: one cell
+
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table></div>
 
 $K[3][4]$: items A, B and C, capacity 4. C is worth 5 and weighs 4. Skip, take, and the cell?
 
@@ -212,9 +222,11 @@ The vectors are 0-based, so row $i$ reads item $i - 1$: `value[i - 1]`, `weight[
 
 ## Which items?
 
+<div class="problem-card"><b>K, W = 5</b><table><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><th>none</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th>A</th><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td></tr><tr><th>B</th><td>0</td><td>0</td><td>3</td><td>4</td><td>4</td><td>7</td></tr><tr><th>C</th><td>0</td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td></tr><tr><th>D</th><td>0</td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td></tr></table><p>A 3/2 · B 4/3 · C 5/4 · D 6/5</p></div>
+
 Walk back from $K[n][W]$, one row at a time:
 
-- $K[i][w] \ne K[i-1][w]$: taking item $i - 1$ made this value; take it, and $w \mathrel{-}= \text{weight}\_{i-1}$
+- $K[i][w] \ne K[i-1][w]$: taking item $i$ made this value: take it, and lower $w$ by $\text{weight}\_i$
 - otherwise: skip it, same $w$
 
 $W = 5$: row D equals row C (skip D); row C equals row B (skip C); row B differs (take B, $w = 2$); row A differs (take A).
@@ -257,6 +269,8 @@ $O(n)$: one step per row.
 
 ## Worksheet: a tie
 
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table><p>W = 7</p></div>
+
 $W = 7$. A and D weigh 7 and are worth 9; so are B and C. Which pair does the walk report?
 
 <details class="answer"><summary>Answer:</summary>
@@ -280,6 +294,8 @@ Coin change, the fewest coins for an amount, is the unbounded knapsack with a mi
 --
 
 ## Fewer copies, a bigger table
+
+<div class="problem-card"><b>Items</b><table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>value</th><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>weight</th><td>2</td><td>3</td><td>4</td><td>5</td></tr></table><p>W = 7</p></div>
 
 | | unbounded | 0/1 |
 | --- | --- | --- |

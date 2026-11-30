@@ -65,6 +65,8 @@ The first row and column count, unlike LCS's zeros.
 
 ## Delete, or insert
 
+<div class="problem-card"><b>CAT → CUT, D</b><table><tr><th></th><th>""</th><th>C</th><th>U</th><th>T</th></tr><tr><th>""</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>C</th><td>1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>A</th><td>2</td><td>1</td><td>1</td><td>2</td></tr><tr><th>T</th><td>3</td><td>2</td><td>2</td><td>1</td></tr></table></div>
+
 | | delete $a[i-1]$ | insert $b[j-1]$ |
 | --- | --- | --- |
 | what happens | remove $a$'s last character | append $b[j-1]$ to $a$'s prefix |
@@ -75,6 +77,8 @@ The first row and column count, unlike LCS's zeros.
 --
 
 ## Replace, or match for free
+
+<div class="problem-card"><b>CAT → CUT, D</b><table><tr><th></th><th>""</th><th>C</th><th>U</th><th>T</th></tr><tr><th>""</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>C</th><td>1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>A</th><td>2</td><td>1</td><td>1</td><td>2</td></tr><tr><th>T</th><td>3</td><td>2</td><td>2</td><td>1</td></tr></table></div>
 
 | | match | replace |
 | --- | --- | --- |
@@ -90,13 +94,15 @@ The first row and column count, unlike LCS's zeros.
 
 $$D[i][j] = \begin{cases} \text{up-left} & a[i-1] = b[j-1] \\\\ 1 + \min(\text{up}, \text{left}, \text{up-left}) & \text{otherwise} \end{cases}$$
 
-| in the table | cell | edit |
+<div class="problem-card"><b>CAT → CUT, D</b><table><tr><th></th><th>""</th><th>C</th><th>U</th><th>T</th></tr><tr><th>""</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>C</th><td>1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>A</th><td>2</td><td>1</td><td>1</td><td>2</td></tr><tr><th>T</th><td>3</td><td>2</td><td>2</td><td>1</td></tr></table></div>
+
+| where | cell | edit |
 | --- | --- | --- |
 | **up** | $D[i-1][j]$ | delete $a[i-1]$ |
 | **left** | $D[i][j-1]$ | insert $b[j-1]$ |
-| **up-left** | $D[i-1][j-1]$ | replace, or match for free |
+| **up-left** | $D[i-1][j-1]$ | replace or match |
 
-`CA` → `CU`: $D[2][2] = 1 + \min(1, 1, 0) = 1$. `CAT` → `CUT`: $D[3][3] = D[2][2] = 1$.
+$$D[2][2] = 1 + \min(1, 1, 0) = 1, \qquad D[3][3] = D[2][2] = 1$$
 
 --
 
