@@ -1,10 +1,10 @@
 <!--
   TOPIC · Coin change.
-  Teaches: the fewest coins for an amount; greedy fails on coins 1, 3, 4 (3 coins against 2 at 6); the recurrence derived from the last coin; the table drawn; unreachable amounts (coins 3, 5); the C++; a practice (coins 1, 4, 5 at 8: 2 against greedy's 4).
+  Teaches: the fewest coins for an amount; greedy fails on coins 1, 3, 4 (3 coins against 2 at 6); the shape of an optimum (the coins before the last are a fewest payment of a - c; 3 + 3 for 6); a table of fewest coins (dp[a] in words, undefined when unpayable, the recurrence); the table drawn; unreachable amounts (coins 3, 5); the C++; a practice (coins 1, 4, 5 at 8: 2 against greedy's 4).
   Needs:   the dynamic-programming method, the knapsack (the unbounded variant).
   Demos:   figures dp-coin-134, dp-coin-35 (tools/gen-dp-figures.mjs)
   Program: code/coin-change/coin.cpp
-  Budget:  ~12 min, 7 slides.
+  Budget:  ~14 min, 8 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3.
 -->
 
@@ -27,13 +27,28 @@ Coins $\lbrace 1, 3, 4 \rbrace$, amount 6:
 
 --
 
-## Derive it: the last coin
+## The shape of an optimum
 
-The last coin paid is some $c \le a$; before it, $a - c$ was paid as cheaply as possible:
+<div class="problem-card"><b>Coins</b><p>{1, 3, 4}</p><p>amount 6</p></div>
+
+Take a payment of amount $a$ with the fewest coins. Look at its **last** coin, $c$:
+
+- the other coins pay $a - c$, with the fewest coins for $a - c$, or a shorter payment of $a - c$ would make a shorter payment of $a$
+
+Coins $\lbrace 1, 3, 4 \rbrace$, amount 6: the best, $3 + 3$, ends with a 3, and the rest, one 3, is a best payment of 3.
+
+--
+
+## A table of fewest coins
+
+<div class="problem-card"><b>Coins</b><p>{1, 3, 4}</p><p>amount 6</p></div>
+
+Let's build a table: cell $dp[a]$ is the fewest coins that pay $a$, **undefined** when no coins sum to $a$. The shape says how to extend it: try every coin as the last one.
 
 $$dp[a] = 1 + \min\_{c \le a,\\ dp[a - c] \text{ defined}} dp[a - c], \qquad dp[0] = 0$$
 
-$dp[a]$ is **undefined** when no coins sum to $a$.
+- $dp[0] = 0$: nothing to pay
+- each cell reads cells to its **left**: fill $a = 1, 2, \ldots$
 
 --
 
@@ -60,14 +75,14 @@ With $\lbrace 3, 5 \rbrace$, amounts 1, 2, 4 and 7 cannot be paid. A candidate c
 ## Coin change, in C++
 
 ```cpp
-const int NONE = -1;
-int coinChange(const vector<int>& coins, int amount) {
-    vector<int> dp(amount + 1, NONE);
+const int NONE = -1;                                 // no coins pay this amount
+int coinChange(const vector<int>& coins, int amount) {   // unlimited coins
+    vector<int> dp(amount + 1, NONE);                // cells 0..amount, all NONE
     dp[0] = 0;                                       // base: no coins needed
-    for (int a = 1; a <= amount; a++)
-        for (int c : coins)
-            if (c <= a && dp[a - c] != NONE &&
-                (dp[a] == NONE || dp[a - c] + 1 < dp[a]))
+    for (int a = 1; a <= amount; a++)                // amounts, smallest first
+        for (int c : coins)                          // each coin c, tried last
+            if (c <= a && dp[a - c] != NONE &&       // fits; the rest is payable
+                (dp[a] == NONE || dp[a - c] + 1 < dp[a]))   // and beats dp[a]
                 dp[a] = dp[a - c] + 1;               // this coin used last
     return dp[amount];                               // NONE: not payable
 }

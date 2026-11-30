@@ -12,14 +12,14 @@ using namespace std;
 // A coin is usable at a only if it fits AND the amount it leaves is reachable;
 // skipping that second test would invent counts for impossible amounts.
 // Theta(amount * coins.size()) time, Theta(amount) space.
-const int NONE = -1;
-int coinChange(const vector<int>& coins, int amount) {
-    vector<int> dp(amount + 1, NONE);
+const int NONE = -1;                                 // no coins pay this amount
+int coinChange(const vector<int>& coins, int amount) {   // unlimited coins
+    vector<int> dp(amount + 1, NONE);                // cells 0..amount, all NONE
     dp[0] = 0;                                       // base: no coins needed
-    for (int a = 1; a <= amount; a++)
-        for (int c : coins)
-            if (c <= a && dp[a - c] != NONE &&
-                (dp[a] == NONE || dp[a - c] + 1 < dp[a]))
+    for (int a = 1; a <= amount; a++)                // amounts, smallest first
+        for (int c : coins)                          // each coin c, tried last
+            if (c <= a && dp[a - c] != NONE &&       // fits; the rest is payable
+                (dp[a] == NONE || dp[a - c] + 1 < dp[a]))   // and beats dp[a]
                 dp[a] = dp[a - c] + 1;               // this coin used last
     return dp[amount];                               // NONE: not payable
 }

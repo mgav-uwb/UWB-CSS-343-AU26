@@ -28,6 +28,8 @@ A subsequence keeps the order and may skip; "strictly" means equal values do not
 
 ## The first subproblem fails
 
+<div class="problem-card"><b>a</b><table><tr><td>3</td><td>1</td><td>4</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td></tr></table></div>
+
 Try $dp[i]$ = the LIS of the first $i$ elements. To extend it by $a[i]$, we need to know **the last element** of that subsequence, and $dp[i]$ does not say.
 
 `3 1 4 1`: the LIS of the prefix is 2 (`3 4` or `1 4`); whether 2 extends it depends on which one.
@@ -36,7 +38,7 @@ Try $dp[i]$ = the LIS of the first $i$ elements. To extend it by $a[i]$, we need
 
 ## The subproblem that closes
 
-$dp[i]$ = the length of the longest increasing subsequence **ending at** $i$:
+Let's build a table: $dp[i]$ is the length of the longest increasing subsequence **ending at** $i$. Its shape: without $a[i]$, it is empty or one ending at some $j \lt i$ with $a[j] \lt a[i]$.
 
 $$dp[i] = 1 + \max\_{j \lt i,\\ a[j] \lt a[i]} dp[j] \quad (\text{or } 1 \text{ if there is no such } j)$$
 
@@ -58,14 +60,16 @@ $\max dp = 4$, ending at 9 or at 6.
 ## The LIS, in C++
 
 ```cpp
+// fills dp[i] (the longest ending at i) and from[i]; returns the LIS length
 int lis(const vector<int>& a, vector<int>& dp, vector<int>& from) {
-    int n = a.size(), best = 0;
-    dp.assign(n, 1); from.assign(n, -1);            // from[i]: predecessor index
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < i; j++)
+    int n = a.size(), best = 0;                     // best: the longest so far
+    dp.assign(n, 1);                                // n ones: each a[i] alone
+    from.assign(n, -1);                             // -1: no predecessor yet
+    for (int i = 0; i < n; i++) {                   // each end i, left to right
+        for (int j = 0; j < i; j++)                 // every earlier j
             if (a[j] < a[i] && dp[j] + 1 > dp[i]) { // strict: increasing
                 dp[i] = dp[j] + 1;                  // extend the run ending at j
-                from[i] = j;
+                from[i] = j;                        // for the read-back
             }
         best = max(best, dp[i]);                    // answer lives anywhere
     }
@@ -78,6 +82,8 @@ $\Theta(n^2)$ time, $\Theta(n)$ space.
 --
 
 ## Reading it back
+
+<div class="problem-card"><b>a and dp</b><table><tr><td>a</td><td>3</td><td>1</td><td>4</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td></tr><tr><td>dp</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td><td>4</td><td>2</td><td>4</td></tr></table></div>
 
 Start at an index with the largest $dp$, follow `from[]` to $-1$, and reverse:
 

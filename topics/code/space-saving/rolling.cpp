@@ -15,10 +15,10 @@ using namespace std;
 // K[w - weight[i]] still holds the previous row's value. Theta(W) space.
 int knapsackOneRow(const vector<int>& value, const vector<int>& weight, int W) {
     vector<int> K(W + 1, 0);                      // row 0: no items
-    for (int i = 0; i < (int)value.size(); i++)
+    for (int i = 0; i < (int)value.size(); i++)   // items, one pass each
         for (int w = W; w >= weight[i]; w--)      // BACKWARD: each item once
-            K[w] = max(K[w], value[i] + K[w - weight[i]]);
-    return K[W];
+            K[w] = max(K[w], value[i] + K[w - weight[i]]);   // skip or take
+    return K[W];                                  // all items, capacity W
 }
 
 // The same loop swept left to right: K[w - weight[i]] may already include
@@ -33,14 +33,14 @@ int knapsackForward(const vector<int>& value, const vector<int>& weight, int W) 
 
 // Edit-distance value in Theta(n) space: keep TWO rows, the previous and the
 // current, swapping after each row. Same fill, same answer -- no traceback.
-int editDistanceValue(const string& a, const string& b) {
-    int m = a.size(), n = b.size();
-    vector<int> prev(n + 1), cur(n + 1);
+int editDistanceValue(const string& a, const string& b) {   // two rows only
+    int m = a.size(), n = b.size();                   // the two lengths
+    vector<int> prev(n + 1), cur(n + 1);              // two rows of n + 1
     for (int j = 0; j <= n; j++) prev[j] = j;         // row 0: insert all of b
-    for (int i = 1; i <= m; i++) {
+    for (int i = 1; i <= m; i++) {                    // rows 1..m, in turn
         cur[0] = i;                                   // column 0: delete all
-        for (int j = 1; j <= n; j++)
-            cur[j] = (a[i-1] == b[j-1])
+        for (int j = 1; j <= n; j++)                  // columns, left to right
+            cur[j] = (a[i-1] == b[j-1])               // last characters equal?
                        ? prev[j-1]                    // match: free diagonal
                        : 1 + min({prev[j],            // delete
                                   cur[j-1],           // insert

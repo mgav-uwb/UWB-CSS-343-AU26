@@ -1,10 +1,10 @@
 <!--
   TOPIC · Traceback and space-saving.
-  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (forward is the unbounded knapsack), counted on one item; value against solution; Hirschberg's divide and conquer for the solution in linear space; a practice choosing the table.
+  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; ties: which solution each code's comparison reports (LIS, matrix chain with p = 2 2 2 2, knapsack, LCS); what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (forward is the unbounded knapsack), counted on one item; value against solution; Hirschberg's divide and conquer for the solution in linear space; a practice choosing the table.
   Needs:   LCS, knapsack, edit distance, rod cutting.
   Demos:   figure dp-tb-help (tools/gen-dp-figures.mjs)
   Program: code/space-saving/rolling.cpp
-  Budget:  ~26 min, 12 slides.
+  Budget:  ~28 min, 13 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 4, and the Traceback and Space-Saving chapter.
 -->
 
@@ -40,6 +40,21 @@
 
 - **store** an arrow per cell (`cut[]`, this table): the walk follows it
 - **recompute** from the neighbours: no extra memory
+
+--
+
+## Ties: which solution?
+
+When two options tie, the code's comparison picks the one the walk reports:
+
+| DP | on a tie, keeps | reports |
+| --- | --- | --- |
+| LIS | first best $j$ (`>`) | `3 4 5 9`, not `1 4 5 9` |
+| matrix chain | first best $k$ (`<`) | $p = 2, 2, 2, 2$: $A\_1(A\_2 A\_3)$ |
+| knapsack | the skip | B, C at $W = 7$, not A, D |
+| LCS | up | `AC` for `AGCAT`, `GAC` |
+
+Every reported solution is optimal; the tie rule only picks **which**.
 
 --
 
@@ -85,14 +100,14 @@ swap(prev, cur);                              // now the previous row
 ## Two rows, in C++
 
 ```cpp
-int editDistanceValue(const string& a, const string& b) {
-    int m = a.size(), n = b.size();
-    vector<int> prev(n + 1), cur(n + 1);
+int editDistanceValue(const string& a, const string& b) {   // two rows only
+    int m = a.size(), n = b.size();                   // the two lengths
+    vector<int> prev(n + 1), cur(n + 1);              // two rows of n + 1
     for (int j = 0; j <= n; j++) prev[j] = j;         // row 0: insert all of b
-    for (int i = 1; i <= m; i++) {
+    for (int i = 1; i <= m; i++) {                    // rows 1..m, in turn
         cur[0] = i;                                   // column 0: delete all
-        for (int j = 1; j <= n; j++)
-            cur[j] = (a[i-1] == b[j-1])
+        for (int j = 1; j <= n; j++)                  // columns, left to right
+            cur[j] = (a[i-1] == b[j-1])               // last characters equal?
                        ? prev[j-1]                    // match: free diagonal
                        : 1 + min({prev[j],            // delete
                                   cur[j-1],           // insert
@@ -110,12 +125,14 @@ kitten to sitting: **3**, in two rows of 8.
 ## One row for the knapsack
 
 ```cpp
+// 0/1 knapsack value in one row of W + 1 cells, swept right to left so that
+// K[w - weight[i]] still holds the previous row's value. Theta(W) space.
 int knapsackOneRow(const vector<int>& value, const vector<int>& weight, int W) {
     vector<int> K(W + 1, 0);                      // row 0: no items
-    for (int i = 0; i < (int)value.size(); i++)
+    for (int i = 0; i < (int)value.size(); i++)   // items, one pass each
         for (int w = W; w >= weight[i]; w--)      // BACKWARD: each item once
-            K[w] = max(K[w], value[i] + K[w - weight[i]]);
-    return K[W];
+            K[w] = max(K[w], value[i] + K[w - weight[i]]);   // skip or take
+    return K[W];                                  // all items, capacity W
 }
 ```
 

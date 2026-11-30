@@ -1,10 +1,10 @@
 <!--
   TOPIC · Grid DP.
-  Teaches: the cheapest right/down path through a grid of costs; the recurrence derived from the last step; the edges; the table drawn; std::max and std::min; the C++; a practice grid; counting paths with a sum instead of a min (C(m+n-2, m-1)); blocked cells count 0; the C++ for counting; the grid-dp demo.
+  Teaches: the cheapest right/down path through a grid of costs; the shape of an optimum (the last step comes from above or the left; the rest is cheapest); a table of cheapest costs (dp[i][j] in words, the recurrence, the edges); the table drawn; std::max and std::min; the C++; a practice grid; counting paths with a sum instead of a min (C(m+n-2, m-1)); blocked cells count 0; the C++ for counting; the grid-dp demo.
   Needs:   the dynamic-programming method; LCS (a two-index table).
   Demos:   grid-dp (registry slug); figures dp-grid-min, dp-grid-wall (tools/gen-dp-figures.mjs)
   Program: code/grid-dp/grid.cpp
-  Budget:  ~22 min, 11 slides.
+  Budget:  ~24 min, 12 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3.
 -->
 
@@ -30,14 +30,29 @@ What is the cheapest path?
 
 --
 
-## Derive it: the last step
+## The shape of an optimum
 
-The last step into cell $(i, j)$ came from **above** or from the **left**. Whichever it was, the path up to it should be the cheapest one there:
+<div class="problem-card"><b>Costs</b><table><tr><td>1</td><td>3</td><td>1</td></tr><tr><td>1</td><td>5</td><td>1</td></tr><tr><td>4</td><td>2</td><td>1</td></tr></table></div>
 
-$$dp[i][j] = \text{cost}[i][j] + \min(dp[i-1][j],\\ dp[i][j-1])$$
+Take a cheapest path to cell $(i, j)$. Its **last** step came from the cell **above** or from the cell to the **left**:
 
-- $dp[0][0] = \text{cost}[0][0]$
-- the top row has only a left neighbour; the left column only an upper one
+- from above: the path up to $(i-1, j)$ is a cheapest path to $(i-1, j)$
+- from the left: the path up to $(i, j-1)$ is a cheapest path to $(i, j-1)$
+
+Either way, a cheaper path to that neighbour would make a cheaper path to $(i, j)$.
+
+--
+
+## A table of cheapest costs
+
+<div class="problem-card"><b>Costs</b><table><tr><td>1</td><td>3</td><td>1</td></tr><tr><td>1</td><td>5</td><td>1</td></tr><tr><td>4</td><td>2</td><td>1</td></tr></table></div>
+
+Let's build a table: cell $dp[i][j]$ is the cost of a cheapest path from $(0, 0)$ to $(i, j)$, both ends included. The shape says how to extend it:
+
+$$dp[i][j] = \text{cost}[i][j] + \min(\text{up},\\ \text{left})$$
+
+- up is $dp[i-1][j]$, left is $dp[i][j-1]$
+- $dp[0][0] = \text{cost}[0][0]$; the top row has only a left neighbour, the left column only an upper one
 
 --
 
@@ -68,19 +83,20 @@ Row by row: each cell adds its cost to the cheaper of up and left. The corner ho
 ## The cheapest path, in C++
 
 ```cpp
+// cost[i][j] >= 0; returns the cheapest right/down path cost, both ends counted
 int minCostPath(const vector<vector<int>>& cost) {
-    int m = cost.size(), n = cost[0].size();
-    vector<vector<int>> dp(m, vector<int>(n));
-    dp[0][0] = cost[0][0];                             // origin: no predecessor
-    for (int j = 1; j < n; j++)
-        dp[0][j] = cost[0][j] + dp[0][j-1];            // top edge: left only
-    for (int i = 1; i < m; i++)
-        dp[i][0] = cost[i][0] + dp[i-1][0];            // left edge: up only
-    for (int i = 1; i < m; i++)
-        for (int j = 1; j < n; j++)
-            dp[i][j] = cost[i][j] + min(dp[i-1][j],    // interior: choose
-                                        dp[i][j-1]);
-    return dp[m-1][n-1];
+    int m = cost.size(), n = cost[0].size();       // rows, columns
+    vector<vector<int>> dp(m, vector<int>(n));     // m rows of n cells
+    dp[0][0] = cost[0][0];                         // start: no predecessor
+    for (int j = 1; j < n; j++)                    // top row, left to right
+        dp[0][j] = cost[0][j] + dp[0][j-1];        // only from the left
+    for (int i = 1; i < m; i++)                    // left column, top down
+        dp[i][0] = cost[i][0] + dp[i-1][0];        // only from above
+    for (int i = 1; i < m; i++)                    // the rest, row by row
+        for (int j = 1; j < n; j++)                // left to right
+            dp[i][j] = cost[i][j] + min(dp[i-1][j],   // the cheaper of up
+                                        dp[i][j-1]);   // and left
+    return dp[m-1][n-1];                           // the bottom-right corner
 }
 ```
 
@@ -104,9 +120,9 @@ $dp$: `2 3 6` / `6 5 6` / `7 10 8`.
 
 ## Counting paths
 
-Same cells, same order, a **sum** instead of a min:
+$\text{paths}[i][j]$, the right/down paths from $(0, 0)$ to $(i, j)$, is a **sum** where the cheapest path had a min:
 
-$$\text{paths}[i][j] = \text{paths}[i-1][j] + \text{paths}[i][j-1], \qquad \text{paths}[0][0] = 1$$
+$$\text{paths}[i][j] = \text{paths}[i-1][j] + \text{paths}[i][j-1]$$
 
 | | | |
 | --: | --: | --: |
@@ -114,7 +130,7 @@ $$\text{paths}[i][j] = \text{paths}[i-1][j] + \text{paths}[i][j-1], \qquad \text
 | 1 | 2 | 3 |
 | 1 | 3 | **6** |
 
-A path across an $m \times n$ grid is $m - 1$ downs among $m + n - 2$ steps: $\binom{m+n-2}{m-1}$. $3 \times 3$: $\binom{4}{2} = 6$; $4 \times 5$: $\binom{7}{3} = 35$.
+$\text{paths}[0][0] = 1$. An $m \times n$ grid has $\binom{m+n-2}{m-1}$ paths, $m - 1$ downs among $m + n - 2$ steps: $3 \times 3$ has 6.
 
 --
 
@@ -135,16 +151,18 @@ The centre removes four of the six paths.
 ## Counting paths, in C++
 
 ```cpp
+// blocked[i][j]: cell (i, j) cannot be entered; returns the number of paths
 long long countPaths(const vector<vector<bool>>& blocked) {
-    int m = blocked.size(), n = blocked[0].size();
-    vector<vector<long long>> dp(m, vector<long long>(n, 0));
-    for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++) {
-            if (blocked[i][j]) continue;               // stays 0
-            if (i == 0 && j == 0) { dp[0][0] = 1; continue; }
-            dp[i][j] = (i ? dp[i-1][j] : 0) + (j ? dp[i][j-1] : 0);
+    int m = blocked.size(), n = blocked[0].size(); // rows, columns
+    vector<vector<long long>> dp(m, vector<long long>(n, 0));   // all 0
+    for (int i = 0; i < m; i++)                    // row by row
+        for (int j = 0; j < n; j++) {              // left to right
+            if (blocked[i][j]) continue;           // stays 0
+            if (i == 0 && j == 0) { dp[0][0] = 1; continue; }   // the start
+            dp[i][j] = (i ? dp[i-1][j] : 0)        // from above (none on row 0)
+                     + (j ? dp[i][j-1] : 0);       // plus from the left, if any
         }
-    return dp[m-1][n-1];
+    return dp[m-1][n-1];                           // paths to the corner
 }
 ```
 

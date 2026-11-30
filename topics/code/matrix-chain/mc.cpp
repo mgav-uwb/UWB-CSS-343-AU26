@@ -10,24 +10,23 @@
 #include <vector>
 using namespace std;
 
-// Matrix-chain order. p has n+1 entries; A_i is p[i-1] x p[i], i = 1..n.
-// m[i][j] = min scalar multiplications for A_i..A_j; s[i][j] = winning split.
-// Theta(n^3) time, Theta(n^2) space.
-int matrixChain(const vector<int>& p,
+// Matrix-chain order. Theta(n^3) time, Theta(n^2) space.
+// A_k is p[k-1] x p[k]; m[i][j]: cheapest A_i..A_j; s[i][j]: its last split
+int matrixChain(const vector<int>& p,         // the n + 1 dimensions
                 vector<vector<int>>& m, vector<vector<int>>& s) {
-    int n = (int)p.size() - 1;
-    m.assign(n + 2, vector<int>(n + 2, 0));   // base case: m[i][i] = 0
-    s.assign(n + 2, vector<int>(n + 2, 0));
+    int n = (int)p.size() - 1;                // n matrices
+    m.assign(n + 2, vector<int>(n + 2, 0));   // all 0: m[i][i] = 0, one matrix
+    s.assign(n + 2, vector<int>(n + 2, 0));   // the winning splits
     for (int L = 2; L <= n; L++)              // range length, shortest first
-        for (int i = 1; i + L - 1 <= n; i++) {
-            int j = i + L - 1;
-            m[i][j] = INT_MAX;
-            for (int k = i; k < j; k++) {     // every outermost split
-                int c = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
-                if (c < m[i][j]) { m[i][j] = c; s[i][j] = k; }
+        for (int i = 1; i + L - 1 <= n; i++) {   // every start i
+            int j = i + L - 1; m[i][j] = INT_MAX;   // end j; nothing tried yet
+            for (int k = i; k < j; k++) {     // every last split k
+                int c = m[i][k] + m[k + 1][j] // both sides
+                      + p[i - 1] * p[k] * p[j];   // + the last product
+                if (c < m[i][j]) { m[i][j] = c; s[i][j] = k; }   // best so far
             }
         }
-    return m[1][n];
+    return m[1][n];                           // the whole chain
 }
 
 // Traceback: s[i][j] names the last multiply of the range.

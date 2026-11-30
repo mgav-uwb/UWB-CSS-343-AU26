@@ -13,14 +13,16 @@ using namespace std;
 // Longest increasing subsequence. dp[i] = length of the longest strictly
 // increasing subsequence ENDING AT i. Initializing to 1 is the start-new
 // branch; the inner loop is the extend branch. Theta(n^2) time, Theta(n) space.
+// fills dp[i] (the longest ending at i) and from[i]; returns the LIS length
 int lis(const vector<int>& a, vector<int>& dp, vector<int>& from) {
-    int n = a.size(), best = 0;
-    dp.assign(n, 1); from.assign(n, -1);            // from[i]: predecessor index
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < i; j++)
+    int n = a.size(), best = 0;                     // best: the longest so far
+    dp.assign(n, 1);                                // n ones: each a[i] alone
+    from.assign(n, -1);                             // -1: no predecessor yet
+    for (int i = 0; i < n; i++) {                   // each end i, left to right
+        for (int j = 0; j < i; j++)                 // every earlier j
             if (a[j] < a[i] && dp[j] + 1 > dp[i]) { // strict: increasing
                 dp[i] = dp[j] + 1;                  // extend the run ending at j
-                from[i] = j;
+                from[i] = j;                        // for the read-back
             }
         best = max(best, dp[i]);                    // answer lives anywhere
     }

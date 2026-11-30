@@ -1,10 +1,10 @@
 <!--
   TOPIC · Interval DP: matrix-chain order.
-  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the recurrence derived from the last multiplication; filling by range length; one cell worked; the table for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
+  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the chain; each side is cheapest; (AB)C costs 1,500 + 0 + 3,000); a table of costs (m[i][j] and s[i][j] in words, the recurrence); filling by range length; one cell worked; the table for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
   Needs:   the dynamic-programming method, grid DP.
   Demos:   none (the tables are computed by code/matrix-chain/mc.cpp)
   Program: code/matrix-chain/mc.cpp
-  Budget:  ~26 min, 12 slides.
+  Budget:  ~28 min, 13 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3, and the Matrix-Chain Multiplication chapter.
 -->
 
@@ -41,13 +41,29 @@ Exponential, about $4^n$: trying them all is out.
 
 --
 
-## Derive it: the last multiplication
+## The shape of an optimum
 
-The chain $A\_i \cdots A\_j$, with $A\_k$ of size $p\_{k-1} \times p\_k$. Its **last** multiplication joins $A\_i \cdots A\_k$ to $A\_{k+1} \cdots A\_j$ for some split $k$; each side should be multiplied as cheaply as possible:
+<div class="problem-card"><b>Sizes</b><table><tr><td>A</td><td>10 × 30</td></tr><tr><td>B</td><td>30 × 5</td></tr><tr><td>C</td><td>5 × 60</td></tr></table></div>
 
-$$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + m[k+1][j] + p\_{i-1}\\, p\_k\\, p\_j \big), \qquad m[i][i] = 0$$
+Take a cheapest order for $A\_i \cdots A\_j$, where $A\_k$ is $p\_{k-1} \times p\_k$. Its **last** multiplication joins $A\_i \cdots A\_k$ to $A\_{k+1} \cdots A\_j$ for some split $k$:
 
-The last product multiplies a $p\_{i-1} \times p\_k$ result by a $p\_k \times p\_j$ one.
+- each side is multiplied in a cheapest order, or a cheaper side would make a cheaper whole
+- the last product costs $p\_{i-1}\\, p\_k\\, p\_j$
+
+$(AB)C$ splits after B:
+
+$$\underbrace{1{,}500}\_{AB} + \underbrace{0}\_{C} + \underbrace{10 \cdot 5 \cdot 60}\_{\text{join}} = 4{,}500$$
+
+--
+
+## A table of costs
+
+Let's build a table: cell $m[i][j]$ is the fewest scalar multiplications for $A\_i \cdots A\_j$; $s[i][j]$ is its best split. To extend it, try every split:
+
+$$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + m[k+1][j] + p\_{i-1}\\, p\_k\\, p\_j \big)$$
+
+- $m[i][i] = 0$: a single matrix needs no multiplication
+- each cell reads **shorter** ranges, which decides the fill order
 
 --
 
@@ -76,6 +92,8 @@ $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 
 ## The table
 
+<div class="problem-card"><b>p = 4, 10, 3, 12, 5</b><table><tr><td>A₁</td><td>4 × 10</td></tr><tr><td>A₂</td><td>10 × 3</td></tr><tr><td>A₃</td><td>3 × 12</td></tr><tr><td>A₄</td><td>12 × 5</td></tr></table></div>
+
 | $m$ | $j = 1$ | 2 | 3 | 4 |
 | --- | --: | --: | --: | --: |
 | $i = 1$ | 0 | 120 | 264 | **360** |
@@ -94,27 +112,30 @@ $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 ## The table, in C++
 
 ```cpp
-int matrixChain(const vector<int>& p,
+// A_k is p[k-1] x p[k]; m[i][j]: cheapest A_i..A_j; s[i][j]: its last split
+int matrixChain(const vector<int>& p,         // the n + 1 dimensions
                 vector<vector<int>>& m, vector<vector<int>>& s) {
-    int n = (int)p.size() - 1;
-    m.assign(n + 2, vector<int>(n + 2, 0));   // base case: m[i][i] = 0
-    s.assign(n + 2, vector<int>(n + 2, 0));
+    int n = (int)p.size() - 1;                // n matrices
+    m.assign(n + 2, vector<int>(n + 2, 0));   // all 0: m[i][i] = 0, one matrix
+    s.assign(n + 2, vector<int>(n + 2, 0));   // the winning splits
     for (int L = 2; L <= n; L++)              // range length, shortest first
-        for (int i = 1; i + L - 1 <= n; i++) {
-            int j = i + L - 1;
-            m[i][j] = INT_MAX;
-            for (int k = i; k < j; k++) {     // every outermost split
-                int c = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
-                if (c < m[i][j]) { m[i][j] = c; s[i][j] = k; }
+        for (int i = 1; i + L - 1 <= n; i++) {   // every start i
+            int j = i + L - 1; m[i][j] = INT_MAX;   // end j; nothing tried yet
+            for (int k = i; k < j; k++) {     // every last split k
+                int c = m[i][k] + m[k + 1][j] // both sides
+                      + p[i - 1] * p[k] * p[j];   // + the last product
+                if (c < m[i][j]) { m[i][j] = c; s[i][j] = k; }   // best so far
             }
         }
-    return m[1][n];
+    return m[1][n];                           // the whole chain
 }
 ```
 
 --
 
 ## Reading the order back
+
+<div class="problem-card"><b>p = 4, 10, 3, 12, 5</b><table><tr><td>A₁</td><td>4 × 10</td></tr><tr><td>A₂</td><td>10 × 3</td></tr><tr><td>A₃</td><td>3 × 12</td></tr><tr><td>A₄</td><td>12 × 5</td></tr></table></div>
 
 $s[i][j]$ names the **last** multiplication of $A\_i \cdots A\_j$. Recurse on both sides:
 
@@ -139,7 +160,7 @@ $m[1][2] = 36$, $m[2][3] = 72$; $m[1][3] = \min(0 + 72 + 2 \cdot 6 \cdot 4,\\ 36
 
 ## The cost
 
-$$\underbrace{\Theta(n^2)}\_{\text{ranges}} \times \underbrace{O(n)}\_{\text{splits each}} = \Theta(n^3) \text{ time}, \qquad \Theta(n^2) \text{ space}$$
+$$\begin{aligned} \text{time:}\quad & \underbrace{\Theta(n^2)}\_{\text{ranges}} \times \underbrace{O(n)}\_{\text{splits each}} = \Theta(n^3) \\\\ \text{space:}\quad & \text{the tables } m \text{ and } s\text{, } \Theta(n^2) \end{aligned}$$
 
 $n = 20$: about 1,300 split candidates against 1.8 billion orders.
 
