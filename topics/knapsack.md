@@ -1,10 +1,10 @@
 <!--
   TOPIC · The 0/1 knapsack.
-  Teaches: the problem (items A to D, W = 5); greedy by value per weight fails (P, Q, R at W = 6); 2^n subsets against (n + 1)(W + 1) cells; the recurrence derived from the last item (take or skip); its correctness by exchange; one cell worked; the table and its four kinds of cell drawn; a practice cell; std::max; the table in C++ with 0-based item vectors (row i reads value[i-1]); the knapsack demo; the walk back, std::reverse and its C++; a tie keeps the skip (W = 7: B and C, not A and D); the unbounded variant; the cost and why Theta(nW) is pseudo-polynomial.
+  Teaches: the problem (items A to D, W = 5); greedy by value per weight fails (P, Q, R at W = 6); 2^n subsets against (n + 1)(W + 1) cells; a table of best values (K[i][w] defined in words, three example cells, how do we extend it?); the base cases row 0 and column 0; option A, skip item i (why, result K[i-1][w], K[2][5] and the forced skip at K[3][3]); option B, take item i if it fits (why, result value_i + K[i-1][w - weight_i], K[2][5]); putting it together (skip when it does not fit, else the max; each option's table direction; row by row); its correctness by exchange; the table and its four kinds of cell drawn; a practice cell; std::max; the table in C++ with 0-based item vectors (row i reads value[i-1]); the knapsack demo; the walk back, std::reverse and its C++; a tie keeps the skip (W = 7: B and C, not A and D); the unbounded variant; the cost and why Theta(nW) is pseudo-polynomial.
   Needs:   the dynamic-programming method, rod cutting, longest common subsequence; Lecture 14's greedy knapsack.
   Demos:   knapsack (registry slug); figures dp-knap-table, dp-knap-cases (tools/gen-dp-figures.mjs)
   Program: code/knapsack/knapsack.cpp
-  Budget:  ~42 min, 19 slides.
+  Budget:  ~46 min, 22 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 1.
 -->
 
@@ -50,18 +50,65 @@ The table wins when $W$ is modest. The end of this topic says what "modest" mean
 
 --
 
-## Derive it: the last item
+## A table of best values
 
-The last item, item $i$, is either **skipped** or **taken**:
+Let's build a table: cell $K[i][w]$ is the most value a subset of the **first $i$ items** can have within capacity $w$.
 
-- skip: the first $i - 1$ items, same capacity $w$
-- take (if it fits): its value, plus the first $i - 1$ items within $w - \text{weight}$
+| $i$ | $w$ | items in play | best subset | $K[i][w]$ |
+| --: | --: | --- | --- | --: |
+| 1 | 1 | A | none: A weighs 2 | 0 |
+| 2 | 5 | A, B | A, B | 7 |
+| 4 | 5 | A, B, C, D | A, B | 7 |
 
-$$K[i][w] = \max\big(K[i-1][w],\\ \text{value}\_i + K[i-1][w - \text{weight}\_i]\big)$$
+The answer is $K[n][W]$. **How do we extend it**: knowing the cells for fewer items, what is $K[i][w]$?
 
-$$K[0][w] = 0$$
+--
 
-$K[i][w]$: the best value of the **first $i$ items** within capacity $w$.
+## Base cases
+
+- $K[0][w] = 0$: with **no items**, the knapsack holds nothing, whatever its capacity
+- $K[i][0] = 0$: with **no capacity**, nothing fits, whatever the items (every weight is positive)
+
+Every other cell looks at **item $i$**, the last item in play: skip it or take it.
+
+--
+
+## Option A: skip item $i$
+
+**Why**: it is too heavy ($\text{weight}\_i > w$), or leaving it out is worth more.
+
+**Result**: the capacity stays $w$, and the best is the best of the first $i - 1$ items at that capacity:
+
+$$\text{skip} = K[i-1][w]$$
+
+At $K[2][5]$, skip B: $K[1][5] = 3$, A alone. At $K[3][3]$, C weighs 4 > 3: skip is the **only** option, $K[2][3] = 4$.
+
+--
+
+## Option B: take item $i$, if it fits
+
+**Why**: $\text{weight}\_i \le w$, and taking it is worth more.
+
+**Result**: gain $\text{value}\_i$; it uses $\text{weight}\_i$ of the capacity; fill the rest, $w - \text{weight}\_i$, with the best of the first $i - 1$ items:
+
+$$\text{take} = \text{value}\_i + K[i-1][w - \text{weight}\_i]$$
+
+At $K[2][5]$, take B: $4 + K[1][2] = 4 + 3 = 7$, B and A.
+
+--
+
+## Putting it together
+
+Keep the larger option; row 0 and column 0 are 0:
+
+$$K[i][w] = \begin{cases} \text{skip} & \text{weight}\_i > w \\\\ \max(\text{skip}, \text{take}) & \text{otherwise} \end{cases}$$
+
+| option | value | in the table |
+| --- | --- | --- |
+| skip | $K[i-1][w]$ | straight **up** |
+| take | $\text{value}\_i + K[i-1][w - \text{weight}\_i]$ | **up**, **left** $\text{weight}\_i$ |
+
+$K[2][5] = \max(3, 7) = 7$. Each row reads the row above: fill **row by row**.
 
 --
 
@@ -73,14 +120,6 @@ Let $S$ be an optimal packing of items $1..i$ within $w$.
 - item $i \in S$: removing it leaves a packing of $1..i-1$ within $w - \text{weight}\_i$; if that rest were not optimal, a better rest would improve $S$
 
 So every optimum is one of the two options, and the max finds it.
-
---
-
-## One cell
-
-$K[2][5]$: items A and B, capacity 5. B is worth 4 and weighs 3.
-
-$$\begin{aligned} \text{skip B: } & K[1][5] = 3 \\\\ \text{take B: } & 4 + K[1][5 - 3] = 4 + K[1][2] = 4 + 3 = 7 \\\\ K[2][5] &= \max(3, 7) = 7 \end{aligned}$$
 
 --
 
