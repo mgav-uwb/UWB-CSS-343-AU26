@@ -1,10 +1,10 @@
 <!--
   TOPIC · Edit distance.
-  Teaches: the problem (kitten to sitting: 3); the shape of an optimum (a shortest script deletes, inserts or replaces the last characters; the rest is shortest); a table of distances (D[i][j] in words, CAT to CUT cells); base row and column; delete or insert, and replace or match, each with what happens, the work left, the cost and a CAT / CUT example; putting it together (each edit's table direction); a match needs no min (neighbours differ by at most 1); the table and its four kinds of cell drawn; the table in C++; the edit-distance demo; the edit script read back; a worksheet (STOP to TOPS: delete S, match T O P, insert S, distance 2); several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
+  Teaches: the problem (kitten to sitting: 3); the shape of an optimum (a shortest script deletes, inserts or replaces the last characters; the rest is shortest); a table of distances (D[i][j] in words, CAT to CUT cells); base row and column; delete or insert, and replace or match, each with what happens, the work left, the cost and a CAT / CUT example; putting it together (each edit's table direction); a match needs no min (neighbours differ by at most 1); at home: prove the one-formula form min(up + 1, left + 1, up-left + delta) equals the two cases, and find where delta + min(up, left, up-left) fails (A to AA: 0, not 1); the table and its four kinds of cell drawn; the table in C++; the edit-distance demo; the edit script read back; a worksheet (STOP to TOPS: delete S, match T O P, insert S, distance 2); several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
   Needs:   longest common subsequence, knapsack (std::max and std::min).
   Demos:   edit-distance (registry slug); figures dp-ed-table, dp-ed-cases, dp-ed-stop, dp-ed-ab, dp-ed-weighted (tools/gen-dp-figures.mjs)
   Program: code/edit-distance/edit.cpp
-  Budget:  ~46 min, 20 slides.
+  Budget:  ~47 min, 21 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 2.
 -->
 
@@ -109,6 +109,22 @@ One more character changes the distance by at most 1, so neighbouring cells diff
 $$\begin{aligned} D[i-1][j-1] &\le D[i-1][j] + 1 \\\\ D[i-1][j-1] &\le D[i][j-1] + 1 \end{aligned}$$
 
 The free diagonal is at least as good as either other option.
+
+--
+
+## At home: one formula
+
+$$D[i][j] = \min(\text{up} + 1,\\ \text{left} + 1,\\ \text{up-left} + \delta)$$
+
+1. With $\delta$ (delta) $= 0$ on a match, else 1, prove it equals the two cases.
+2. Find a pair where $\delta + \min(\text{up}, \text{left}, \text{up-left})$ is wrong. Why is it wrong?
+
+<details class="answer"><summary>Answer:</summary>
+
+1. Mismatch: $\delta = 1$, the second case. Match: neighbours differ by at most 1, so the min is up-left: the first case.
+2. `A` → `AA` gives 0, not 1: on a match it makes delete and insert free.
+
+</details>
 
 --
 
