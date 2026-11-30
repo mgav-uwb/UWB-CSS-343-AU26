@@ -109,7 +109,7 @@ Row by row; each cell is the larger of **skip** (straight up) and **take** (up, 
 
 --
 
-## Your turn: one cell
+## Worksheet: one cell
 
 $K[3][4]$: items A, B and C, capacity 4. C is worth 5 and weighs 4. Skip, take, and the cell?
 
@@ -216,7 +216,7 @@ $O(n)$: one step per row.
 
 --
 
-## Your turn: a tie
+## Worksheet: a tie
 
 $W = 7$. A and D weigh 7 and are worth 9; so are B and C. Which pair does the walk report?
 

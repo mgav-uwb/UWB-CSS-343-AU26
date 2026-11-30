@@ -39,7 +39,7 @@ Follow one edge per character; **accept** if the last state accepts. `110`: $A \
 
 --
 
-## Your turn: run the DFA
+## Worksheet: run the DFA
 
 Run it on `0110`, on `111`, and on the empty string.
 

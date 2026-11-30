@@ -94,7 +94,7 @@ int bmSearch(const string& t, const string& p) {
 
 --
 
-## Your turn: Boyer-Moore
+## Worksheet: Boyer-Moore
 
 `TIME` in `A STITCH IN TIME`: the alignments, the shifts, the comparisons?
 

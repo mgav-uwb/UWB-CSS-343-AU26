@@ -161,7 +161,7 @@ $\Theta(mn)$ time, about twice one fill.
 
 --
 
-## Your turn: which table?
+## Worksheet: which table?
 
 1. the edit distance of two 1 GB DNA strings
 2. the edit script between two 2,000-line files

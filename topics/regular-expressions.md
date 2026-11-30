@@ -62,7 +62,7 @@ The third is the running example of the next two topics.
 
 --
 
-## Your turn: what matches?
+## Worksheet: what matches?
 
 Which of `BD`, `ABD`, `AACD`, `D` does `(A*B|AC)D` match?
 
@@ -77,7 +77,7 @@ Which of `BD`, `ABD`, `AACD`, `D` does `(A*B|AC)D` match?
 
 --
 
-## Your turn: write one
+## Worksheet: write one
 
 Over the alphabet A, B: every string that **contains** `AB`.
 

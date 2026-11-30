@@ -94,7 +94,7 @@ The same walk, creating only the nodes that are missing.
 
 --
 
-## Your turn: build a trie
+## Worksheet: build a trie
 
 Insert `she`, `sea` and `sells` into an empty trie. Draw it. How many nodes, counting the root?
 

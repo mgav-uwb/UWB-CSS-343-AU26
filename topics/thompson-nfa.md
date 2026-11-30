@@ -140,7 +140,7 @@ The star is seen **one step early**: at the end of its operand, `lp..i`.
 
 --
 
-## Your turn: build one
+## Worksheet: build one
 
 List the ε-edges of the NFA for `(AB|C)*`, wrapped as `((AB|C)*)`.
 

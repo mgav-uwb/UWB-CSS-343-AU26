@@ -118,7 +118,7 @@ bool matches(const NFA& nfa, const string& text) {
 
 --
 
-## Your turn: simulate
+## Worksheet: simulate
 
 Run `((A*B|AC)D)` on `ABD`, then on `AAC`.
 

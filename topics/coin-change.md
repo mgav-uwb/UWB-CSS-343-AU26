@@ -77,7 +77,7 @@ $\Theta(\text{amount} \times \text{coins})$ time, $\Theta(\text{amount})$ space.
 
 --
 
-## Your turn: coin change
+## Worksheet: coin change
 
 Coins $\lbrace 1, 4, 5 \rbrace$. Fill $dp[0..8]$. What does greedy pay for 8, and what is best?
 

@@ -85,7 +85,7 @@ Start at an index with the largest $dp$, follow `from[]` to $-1$, and reverse:
 
 --
 
-## Your turn: an LIS
+## Worksheet: an LIS
 
 `10 9 2 5 3 7 101 18`: fill $dp$ and give one longest increasing subsequence.
 

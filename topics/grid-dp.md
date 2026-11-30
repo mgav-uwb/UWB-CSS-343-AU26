@@ -88,7 +88,7 @@ $\Theta(mn)$ time and space; one row is enough for the value alone.
 
 --
 
-## Your turn: a grid
+## Worksheet: a grid
 
 Costs, row by row: `2 1 3` / `4 2 1` / `1 5 2`. Fill the table. What does the cheapest path cost, and does stepping to the cheaper neighbour find it?
 

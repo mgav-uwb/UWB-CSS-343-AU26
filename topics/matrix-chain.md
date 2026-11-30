@@ -125,7 +125,7 @@ $((A\_1 A\_2)(A\_3 A\_4))$ costs $120 + 180 + 60 = 360$: the two products, then 
 
 --
 
-## Your turn: a chain
+## Worksheet: a chain
 
 $p = 2, 6, 3, 4$: $A\_1$ is $2 \times 6$, $A\_2$ $6 \times 3$, $A\_3$ $3 \times 4$. The cheapest order, and its cost?
 

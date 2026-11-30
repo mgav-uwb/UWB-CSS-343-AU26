@@ -113,7 +113,7 @@ The same loop as the search, with $p$ as the text. $\Theta(m)$.
 
 --
 
-## Your turn: fail[ ]
+## Worksheet: fail[ ]
 
 Build $fail$ for `ABAABA`. Where does $k$ fall back?
 

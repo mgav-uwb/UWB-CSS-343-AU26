@@ -1,10 +1,10 @@
 <!--
   TOPIC · Edit distance.
-  Teaches: the problem (kitten to sitting: 3); the recurrence derived from the last operation; why a match takes the diagonal (neighbours differ by at most 1); base row and column; the table and its four kinds of cell drawn; two cells by hand; the table in C++; the edit-distance demo; the edit script read back; several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
+  Teaches: the problem (kitten to sitting: 3); the recurrence derived from the last operation; why a match takes the diagonal (neighbours differ by at most 1); base row and column; the table and its four kinds of cell drawn; two cells by hand; the table in C++; the edit-distance demo; the edit script read back; a worksheet (STOP to TOPS: delete S, match T O P, insert S, distance 2); several optimal scripts (ab to ba); edit distance against LCS; the metric axioms; weighted edits; uses.
   Needs:   longest common subsequence, knapsack (std::max and std::min).
-  Demos:   edit-distance (registry slug); figures dp-ed-table, dp-ed-cases, dp-ed-ab, dp-ed-weighted (tools/gen-dp-figures.mjs)
+  Demos:   edit-distance (registry slug); figures dp-ed-table, dp-ed-cases, dp-ed-stop, dp-ed-ab, dp-ed-weighted (tools/gen-dp-figures.mjs)
   Program: code/edit-distance/edit.cpp
-  Budget:  ~40 min, 16 slides.
+  Budget:  ~42 min, 17 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 2.
 -->
 
@@ -149,6 +149,27 @@ From $D[m][n]$ to $(0, 0)$, step to a neighbour that **explains** the value; rev
 | left | value one more | insert from $b$ |
 
 `kitten` → `sitting`: replace k, match i t t, replace e, match n, insert g.
+
+--
+
+## Worksheet: edit distance
+
+`STOP` → `TOPS`: fill the table. What is the distance, and one optimal script?
+
+<details class="answer"><summary>Answer:</summary>
+
+<div><img src="../../topics/figures/dp/dp-ed-stop.svg" style="height:250px" alt="
+        -  T  O  P  S
+    -   0  1  2  3  4
+    S   1  1  2  3  3
+    T   2  1  2  3  4
+    O   3  2  1  2  3
+    P   4  3  2  1  2
+   D[4][4] = 2: delete S, match T O P, insert S"></div>
+
+**2**: delete `S`, match `T O P`, insert `S`. Four replaces would cost 4.
+
+</details>
 
 --
 
