@@ -261,3 +261,10 @@
 /* topic divider slide: the epigraph under the topic name */
 .reveal h3 + blockquote { font-size: 0.62em; width: 80%; padding: 0.4em 0.8em; margin: 0.6em auto 0.3em; }
 .reveal h3 + blockquote + p small { font-size: 0.55em; }
+
+/* content slides (an h2 title, no h3): paragraphs and lists read from the left edge, which is
+   easier to follow than centred lines; titles, figures, display formulas, tables, code and
+   demos stay centred. Title and divider slides (an h3) keep their centred layout. */
+.reveal .slides section:has(> h2):not(:has(> h3)) > p { text-align: left; }
+.reveal .slides section:has(> h2):not(:has(> h3)) > ul,
+.reveal .slides section:has(> h2):not(:has(> h3)) > ol { display: block; text-align: left; }
