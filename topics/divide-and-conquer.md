@@ -31,10 +31,14 @@ Binary search (one half, nothing to combine) and mergesort (two halves, a linear
 
 A divide-and-conquer algorithm's cost satisfies a **recurrence**:
 
+<div class="def"><span class="tag">Definition (divide-and-conquer recurrence)</span>
+
 $$T(n) = a\\,T(n/b) + f(n)$$
 
 - $a$ subproblems, each of size $n/b$
 - $f(n)$: the divide and combine work at one call
+
+</div>
 
 | algorithm | $a$ | $b$ | $f(n)$ |
 | --- | --: | --: | --- |
@@ -86,12 +90,16 @@ With $f(n) = n^c$, level $i$ costs $n^c \cdot (a / b^c)^i$, a geometric series w
 
 ## The master theorem
 
+<div class="thm"><span class="tag">Theorem (master theorem)</span>
+
 For $T(n) = a\\,T(n/b) + f(n)$, where
 
 - $n$ is the input size
 - $a \ge 1$ is the number of subproblems
 - $b > 1$ is the factor by which the input size shrinks
 - $f(n)$ is the cost of dividing the problem and combining the results
+
+</div>
 
 The cases compare $f(n)$, the work at the root, with $n^{\log\_b a}$, the number of leaves.
 
@@ -101,9 +109,13 @@ The cases compare $f(n)$, the work at the root, with $n^{\log\_b a}$, the number
 
 Compare $f(n)$ with $n^{\log\_b a}$:
 
+<div class="thm"><span class="tag">Theorem (master theorem): the three cases</span>
+
 1. $f(n) = O(n^{\log\_b a - \varepsilon})$ for some $\varepsilon > 0$: $\\;T(n) = \Theta(n^{\log\_b a})$
 2. $f(n) = \Theta(n^{\log\_b a})$: $\\;T(n) = \Theta(n^{\log\_b a} \log n)$
 3. $f(n) = \Omega(n^{\log\_b a + \varepsilon})$, and $a f(n/b) \le c f(n)$ for some $c < 1$: $\\;T(n) = \Theta(f(n))$
+
+</div>
 
 --
 

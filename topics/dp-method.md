@@ -18,7 +18,11 @@
 
 ## Fibonacci, by the definition
 
+<div class="def"><span class="tag">Definition (Fibonacci numbers)</span>
+
 $$F(0) = 0, \qquad F(1) = 1, \qquad F(n) = F(n-1) + F(n-2)$$
+
+</div>
 
 ```cpp
 // Naive Fibonacci, straight from the definition: correct, but every call

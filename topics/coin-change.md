@@ -45,7 +45,11 @@ Coins $\lbrace 1, 3, 4 \rbrace$, amount 6: the best, $3 + 3$, ends with a 3, and
 
 Let's build a table: cell $dp[a]$ is the fewest coins that pay $a$, **undefined** when no coins sum to $a$. The shape says how to extend it: try every coin as the last one.
 
+<div class="def"><span class="tag">Recurrence (fewest coins)</span>
+
 $$dp[a] = 1 + \min\_{c \le a,\\ dp[a - c] \text{ defined}} dp[a - c], \qquad dp[0] = 0$$
+
+</div>
 
 - $dp[0] = 0$: nothing to pay
 - each cell reads cells to its **left**: fill $a = 1, 2, \ldots$

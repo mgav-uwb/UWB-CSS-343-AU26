@@ -133,7 +133,11 @@ $\lceil \log\_2 n \rceil$ levels, $\Theta(n)$ each.
 
 ## Cost and properties
 
+<div class="thm"><span class="tag">Cost (mergesort)</span>
+
 $$T(n) = 2T(n/2) + \Theta(n) = \Theta(n \log n)$$
+
+</div>
 
 | | mergesort |
 | --- | --- |

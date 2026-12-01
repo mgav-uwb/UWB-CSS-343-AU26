@@ -161,7 +161,11 @@ The work is **before** the calls; mergesort's is **after** them.
 
 ## The cost
 
+<div class="thm"><span class="tag">Cost (quicksort)</span>
+
 $$\begin{aligned} \text{even splits: } T(n) &= 2T(n/2) + \Theta(n) = \Theta(n \log n) \\\\ \text{a pivot at an end: } T(n) &= T(n - 1) + \Theta(n) = \Theta(n^2) \end{aligned}$$
+
+</div>
 
 - extra memory: the recursion stack, $\Theta(\log n)$ expected, $\Theta(n)$ in the worst case
 - in place; **not** stable

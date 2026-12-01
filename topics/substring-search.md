@@ -49,7 +49,11 @@ Try every alignment; on a mismatch, slide by **one** and start over at $p[0]$.
 
 Text $\mathtt{A}^{n-1}\mathtt{B}$, pattern $\mathtt{A}^{m-1}\mathtt{B}$: every alignment matches $m - 1$ characters before failing.
 
+<div class="thm"><span class="tag">Cost (brute force, worst case)</span>
+
 $$(n - m + 1) \cdot m \text{ comparisons} = \Theta(nm)$$
+
+</div>
 
 $n = 1{,}001$, $m = 100$: **90,200** comparisons for a 1,001-character text.
 

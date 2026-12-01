@@ -105,7 +105,11 @@ Dropping a last character at one cell does not throw it away. If it is matched a
 
 ## The recurrence
 
+<div class="def"><span class="tag">Recurrence (LCS)</span>
+
 $$L[i][j] = \begin{cases} 0 & i = 0 \text{ or } j = 0 \\\\ L[i-1][j-1] + 1 & A[i-1] = B[j-1] \\\\ \max(L[i-1][j],\\ L[i][j-1]) & \text{otherwise} \end{cases}$$
+
+</div>
 
 | cell | in the table | drops |
 | --- | --- | --- |
@@ -131,16 +135,18 @@ A new cell reads only cells **above** it and to its **left**: the table grows by
 
 ## Why pairing a match is safe
 
-`BAA` and `BA` end in `A`. The LCS `BA` may use the **middle** `A` of `BAA`; matching the **last** `A` instead still gives `BA`.
+<div class="thm"><span class="tag">Lemma (a matching last pair)</span>
 
-In general, if both prefixes end in `c`, any LCS
+$$L[i][j] = L[i-1][j-1] + 1 \quad \text{when } A[i-1] = B[j-1]$$
 
-- uses at least one last `c`: else appending `c` makes it longer
-- if it uses only one, rematch its final `c` to the other: same length
+</div>
 
-So some LCS ends with the pair:
+`BAA` and `BA`: the LCS `BA` may use the **middle** `A` of `BAA`; the **last** `A` gives `BA` too.
 
-$$L[i][j] = L[i-1][j-1] + 1$$
+If both prefixes end in `c`, any LCS
+
+- uses a last `c`: else appending `c` makes it longer
+- if it uses only one, rematch its final `c` to the other: same length, so some LCS ends with the pair
 
 --
 
@@ -300,7 +306,11 @@ Length **3**: `BCB`.
 
 ## The cost
 
+<div class="thm"><span class="tag">Cost (LCS)</span>
+
 $$(m + 1)(n + 1) \text{ cells} \times O(1) = \Theta(mn) \text{ time and space}$$
+
+</div>
 
 - the **length** alone needs only the previous row: two rows, $\Theta(\min(m, n))$ space
 - the **subsequence** needs the whole table for the walk back

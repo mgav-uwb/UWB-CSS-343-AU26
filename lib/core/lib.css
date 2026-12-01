@@ -281,3 +281,27 @@
   text-align: right; font-weight: 400; }
 .reveal .slides section .problem-card th { color: #66708a; font-weight: 600; }
 .reveal .slides section .problem-card p { margin: 0.15em 0 0; text-align: left; }
+
+/* formula cards: the textbook's Definition and Theorem boxes, on a slide. A formula the
+   slide states to keep (a definition, a recurrence, a theorem, a cost) sits in one; worked
+   steps and derivations stay outside. Markdown inside the card needs blank lines:
+     <div class="def"><span class="tag">Recurrence (LCS)</span>
+     (blank line) $$ ... $$ (blank line; optional text or list; blank line) </div>
+   .def (green): what something is.  .thm (blue): what is proved. */
+.reveal .slides section .def,
+.reveal .slides section .thm { display: flow-root; box-sizing: border-box; width: fit-content; min-width: 62%;
+  max-width: 100%; margin: 0.25em auto; padding: 0.2em 0.9em 0.25em; font-size: 0.9em; text-align: left;
+  border: 1px solid #d7dbe3; border-radius: 10px; }
+.reveal .slides section .def { border-left: 6px solid #0a7d4d; background: #eaf6ef; }
+.reveal .slides section .thm { border-left: 6px solid #1f5fb0; background: #eef4fc; }
+.reveal .slides section .def > .tag,
+.reveal .slides section .thm > .tag { display: block; margin: 0.15em 0 0; font: 700 0.56em/1.3 system-ui, -apple-system,
+  "Segoe UI", sans-serif; font-variant: small-caps; letter-spacing: 0.04em; }
+.reveal .slides section .def > .tag { color: #0a7d4d; }
+.reveal .slides section .thm > .tag { color: #1f5fb0; }
+.reveal .slides section .def > p,
+.reveal .slides section .thm > p { margin: 0.15em 0; text-align: left; }
+.reveal .slides section .def > ul, .reveal .slides section .def > ol,
+.reveal .slides section .thm > ul, .reveal .slides section .thm > ol { display: block; margin: 0.1em 0 0.15em 1.1em; text-align: left; }
+.reveal .slides section .def .katex-display,
+.reveal .slides section .thm .katex-display { margin: 0.2em 0; }

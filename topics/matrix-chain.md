@@ -60,7 +60,11 @@ $$\underbrace{1{,}500}\_{AB} + \underbrace{0}\_{C} + \underbrace{10 \cdot 5 \cdo
 
 Let's build a table: cell $m[i][j]$ is the fewest scalar multiplications for $A\_i \cdots A\_j$; $s[i][j]$ is its best split. To extend it, try every split:
 
+<div class="def"><span class="tag">Recurrence (matrix chain)</span>
+
 $$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + m[k+1][j] + p\_{i-1}\\, p\_k\\, p\_j \big)$$
+
+</div>
 
 - $m[i][i] = 0$: a single matrix needs no multiplication
 - each cell reads **shorter** ranges, which decides the fill order
@@ -160,7 +164,11 @@ $m[1][2] = 36$, $m[2][3] = 72$; $m[1][3] = \min(0 + 72 + 2 \cdot 6 \cdot 4,\\ 36
 
 ## The cost
 
+<div class="thm"><span class="tag">Cost (matrix chain)</span>
+
 $$\begin{aligned} \text{time:}\quad & \underbrace{\Theta(n^2)}\_{\text{ranges}} \times \underbrace{O(n)}\_{\text{splits each}} = \Theta(n^3) \\\\ \text{space:}\quad & \text{the tables } m \text{ and } s\text{, } \Theta(n^2) \end{aligned}$$
+
+</div>
 
 $n = 20$: about 1,300 split candidates against 1.8 billion orders.
 

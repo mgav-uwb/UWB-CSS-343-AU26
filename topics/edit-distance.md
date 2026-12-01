@@ -92,7 +92,11 @@ The first row and column count, unlike LCS's zeros.
 
 ## Putting it together
 
+<div class="def"><span class="tag">Recurrence (edit distance)</span>
+
 $$D[i][j] = \begin{cases} \text{up-left} & a[i-1] = b[j-1] \\\\ 1 + \min(\text{up}, \text{left}, \text{up-left}) & \text{otherwise} \end{cases}$$
+
+</div>
 
 <div class="problem-card"><b>CAT → CUT, D</b><table><tr><th></th><th>""</th><th>C</th><th>U</th><th>T</th></tr><tr><th>""</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>C</th><td>1</td><td>0</td><td>1</td><td>2</td></tr><tr><th>A</th><td>2</td><td>1</td><td>1</td><td>2</td></tr><tr><th>T</th><td>3</td><td>2</td><td>2</td><td>1</td></tr></table></div>
 

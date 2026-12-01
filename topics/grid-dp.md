@@ -49,7 +49,11 @@ Either way, a cheaper path to that neighbour would make a cheaper path to $(i, j
 
 Let's build a table: cell $dp[i][j]$ is the cost of a cheapest path from $(0, 0)$ to $(i, j)$, both ends included. The shape says how to extend it:
 
+<div class="def"><span class="tag">Recurrence (cheapest path)</span>
+
 $$dp[i][j] = \text{cost}[i][j] + \min(\text{up},\\ \text{left})$$
+
+</div>
 
 - up is $dp[i-1][j]$, left is $dp[i][j-1]$
 - $dp[0][0] = \text{cost}[0][0]$; the top row has only a left neighbour, the left column only an upper one
@@ -122,7 +126,11 @@ $dp$: `2 3 6` / `6 5 6` / `7 10 8`.
 
 $\text{paths}[i][j]$, the right/down paths from $(0, 0)$ to $(i, j)$, is a **sum** where the cheapest path had a min:
 
+<div class="def"><span class="tag">Recurrence (counting paths)</span>
+
 $$\text{paths}[i][j] = \text{paths}[i-1][j] + \text{paths}[i][j-1]$$
+
+</div>
 
 | | | |
 | --: | --: | --: |

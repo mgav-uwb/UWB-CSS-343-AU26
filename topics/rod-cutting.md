@@ -49,7 +49,11 @@ Some piece comes first. Its length $i$ is one of $1, \ldots, n$; we do not know 
 - the first piece earns `price[i]`
 - what is left is a rod of length $n - i$, and it should be cut **as well as possible**
 
+<div class="def"><span class="tag">Recurrence (rod cutting)</span>
+
 $$\text{best}[n] = \max\_{1 \le i \le n} \big( \text{price}[i] + \text{best}[n - i] \big), \qquad \text{best}[0] = 0$$
+
+</div>
 
 --
 
@@ -173,7 +177,11 @@ Pieces **1 + 3**, value 9.
 
 ## The cost
 
+<div class="thm"><span class="tag">Cost (rod cutting)</span>
+
 $$\begin{aligned} \text{time:}\quad & \sum\_{\text{len}=1}^{n} \text{len} = \frac{n(n+1)}{2} \text{ candidates} = \Theta(n^2) \\\\ \text{space:}\quad & \texttt{best} \text{ and } \texttt{cut} \text{, } n + 1 \text{ entries each} = \Theta(n) \end{aligned}$$
+
+</div>
 
 | $n$ | plain recursion: $2^n$ calls | table: $n(n+1)/2$ candidates |
 | --: | --: | --: |

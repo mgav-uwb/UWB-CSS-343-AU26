@@ -40,7 +40,11 @@ Try $dp[i]$ = the LIS of the first $i$ elements. To extend it by $a[i]$, we need
 
 Let's build a table: $dp[i]$ is the length of the longest increasing subsequence **ending at** $i$. Its shape: without $a[i]$, it is empty or one ending at some $j \lt i$ with $a[j] \lt a[i]$.
 
+<div class="def"><span class="tag">Recurrence (LIS)</span>
+
 $$dp[i] = 1 + \max\_{j \lt i,\\ a[j] \lt a[i]} dp[j] \quad (\text{or } 1 \text{ if there is no such } j)$$
+
+</div>
 
 The answer is $\max\_i dp[i]$: the longest may end anywhere.
 

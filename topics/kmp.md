@@ -31,7 +31,11 @@ After matching `ABAB`, the text's last two characters are `AB`, which is also ho
 
 A **border** of a string is a proper prefix that is also a suffix: `ABAB` has borders `AB` and the empty string.
 
+<div class="def"><span class="tag">Definition (fail[ ])</span>
+
 $$fail[j] = \text{the length of the longest border of } p[0..j]$$
+
+</div>
 
 | $j$ | 0 | 1 | 2 | 3 | 4 |
 | --- | --: | --: | --: | --: | --: |

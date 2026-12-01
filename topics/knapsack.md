@@ -120,7 +120,11 @@ At $K[2][5]$, take B: $4 + K[1][2] = 4 + 3 = 7$, B and A.
 
 Keep the larger of the two shapes:
 
+<div class="def"><span class="tag">Recurrence (0/1 knapsack)</span>
+
 $$K[i][w] = \begin{cases} \text{skip} & \text{weight}\_i > w \\\\ \max(\text{skip}, \text{take}) & \text{otherwise} \end{cases}$$
+
+</div>
 
 | option | value | in the table |
 | --- | --- | --- |
@@ -308,9 +312,13 @@ Both take $\Theta(nW)$ time. Unbounded packs A, A, B. The **limit** costs memory
 
 --
 
-## The cost, and pseudo-polynomial time
+## Pseudo-polynomial time
+
+<div class="thm"><span class="tag">Cost (0/1 knapsack)</span>
 
 $$(n + 1)(W + 1) \text{ cells} \times O(1) = \Theta(nW)$$
+
+</div>
 
 $W$ is a **number**. Written in binary it takes $b = \lceil \log\_2 (W + 1) \rceil$ bits, and $W$ can be as large as $2^b - 1$:
 
