@@ -1,6 +1,6 @@
 <!--
   TOPIC · Interval DP: matrix-chain order.
-  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the whole chain at k; each side is cheapest; best(1, n) = min over k of best(1, k) + p0 pk pn + best(k + 1, n); (AB)C is k = 2: 1,500 + 3,000 + 0); a table of costs (each side is a range: m[i][j] = best(i, j), s[i][j] its split; the same recurrence inside a range, terms in the order left, join, right); filling by range length; one cell worked; the table for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
+  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the whole chain at k; each side is cheapest; best(1, n) = min over k of best(1, k) + p0 pk pn + best(k + 1, n); (AB)C is k = 2: 1,500 + 3,000 + 0); two tables, m and s, filled together (each side is a range: m[i][j] = best(i, j), s[i][j] the k that gives it; the same recurrence inside a range, terms in the order left, join, right); filling by range length; one cell worked (into m and into s); the two tables side by side for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
   Needs:   the dynamic-programming method, grid DP.
   Demos:   none (the tables are computed by code/matrix-chain/mc.cpp)
   Program: code/matrix-chain/mc.cpp
@@ -66,13 +66,13 @@ $(AB)C$ is $k = 2$: $1{,}500 + 10 \cdot 5 \cdot 60 + 0 = 4{,}500$.
 
 --
 
-## A table of costs
+## Two tables: $m$ and $s$
 
-Each side is a range, and so are its sides. Let's build a table: $m[i][j] = \text{best}(i, j)$, the fewest scalar multiplications for $A\_i \cdots A\_j$, and $s[i][j]$ its best split:
+Each side is a range, and so are its sides. Let's build **two** tables, filled together: $m[i][j] = \text{best}(i, j)$, the fewest scalar multiplications for $A\_i \cdots A\_j$, and $s[i][j]$, the split $k$ that gives it:
 
-<div class="def"><span class="tag">Recurrence (matrix chain)</span>
+<div class="def"><span class="tag">Recurrence (matrix chain, two tables)</span>
 
-$$\begin{aligned} m[i][i] &= 0 \qquad \text{(one matrix: nothing to multiply)} \\\\ m[i][j] &= \min\_{i \le k \lt j} \big( m[i][k] + p\_{i-1}\\, p\_k\\, p\_j + m[k+1][j] \big) \end{aligned}$$
+$$\begin{aligned} m[i][i] &= 0 \qquad \text{(one matrix: nothing to multiply)} \\\\ m[i][j] &= \min\_{i \le k \lt j} \big( m[i][k] + p\_{i-1}\\, p\_k\\, p\_j + m[k+1][j] \big) \\\\ s[i][j] &= \text{the } k \text{ that gives that min} \end{aligned}$$
 
 </div>
 
@@ -104,26 +104,20 @@ Then $m[1][3]$ tries both splits:
 
 $$\begin{aligned} k = 1:\quad & m[1][1] + 4 \cdot 10 \cdot 12 + m[2][3] = 0 + 480 + 360 = 840 \\\\ k = 2:\quad & m[1][2] + 4 \cdot 3 \cdot 12 + m[3][3] = 120 + 144 + 0 = \mathbf{264} \end{aligned}$$
 
-$m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
+Into $m$: $m[1][3] = 264$. Into $s$: its split, $s[1][3] = 2$, which is $(A\_1 A\_2) A\_3$.
 
 --
 
-## The table
+## The two tables
 
 <div class="problem-card"><b>p = 4, 10, 3, 12, 5</b><table><tr><td>A₁</td><td>4 × 10</td></tr><tr><td>A₂</td><td>10 × 3</td></tr><tr><td>A₃</td><td>3 × 12</td></tr><tr><td>A₄</td><td>12 × 5</td></tr></table></div>
 
-| $m$ | $j = 1$ | 2 | 3 | 4 |
-| --- | --: | --: | --: | --: |
-| $i = 1$ | 0 | 120 | 264 | **360** |
-| 2 | | 0 | 360 | 330 |
-| 3 | | | 0 | 180 |
-| 4 | | | | 0 |
+Every cell is filled in **both**: its cost in $m$, its winning split in $s$.
 
-| $s$ | $j = 2$ | 3 | 4 |
-| --- | --: | --: | --: |
-| $i = 1$ | 1 | 2 | **2** |
-| 2 | | 2 | 2 |
-| 3 | | | 3 |
+<div style="display:flex;gap:2.4em;justify-content:center;align-items:flex-start">
+<table class="num" style="margin:0"><caption>$m$: the cost</caption><tr><th></th><th>$j = 1$</th><th>2</th><th>3</th><th>4</th></tr><tr><th>$i = 1$</th><td>0</td><td>120</td><td>264</td><td><b>360</b></td></tr><tr><th>2</th><td></td><td>0</td><td>360</td><td>330</td></tr><tr><th>3</th><td></td><td></td><td>0</td><td>180</td></tr><tr><th>4</th><td></td><td></td><td></td><td>0</td></tr></table>
+<table class="num" style="margin:0"><caption>$s$: the split</caption><tr><th></th><th>$j = 2$</th><th>3</th><th>4</th></tr><tr><th>$i = 1$</th><td>1</td><td>2</td><td><b>2</b></td></tr><tr><th>2</th><td></td><td>2</td><td>2</td></tr><tr><th>3</th><td></td><td></td><td>3</td></tr></table>
+</div>
 
 --
 
@@ -149,7 +143,7 @@ int matrixChain(const vector<int>& p,         // the n + 1 dimensions
 }
 ```
 
-<small>Homework 9's chains (400 matrices, sizes to 1,000) overflow `int`: there, use `long long`, `LLONG_MAX` and `(long long)p[i - 1] * p[k] * p[j]`.</small>
+<small>Each improvement writes **both**: the cost to `m[i][j]`, the split to `s[i][j]`. Homework 9's chains (400 matrices, sizes to 1,000) overflow `int`: there, use `long long`, `LLONG_MAX` and `(long long)p[i - 1] * p[k] * p[j]`.</small>
 
 --
 
@@ -157,7 +151,7 @@ int matrixChain(const vector<int>& p,         // the n + 1 dimensions
 
 <div class="problem-card"><b>p = 4, 10, 3, 12, 5</b><table><tr><td>A₁</td><td>4 × 10</td></tr><tr><td>A₂</td><td>10 × 3</td></tr><tr><td>A₃</td><td>3 × 12</td></tr><tr><td>A₄</td><td>12 × 5</td></tr></table></div>
 
-$s[i][j]$ names the **last** multiplication of $A\_i \cdots A\_j$. Recurse on both sides:
+$m[1][4] = 360$ says how much; $s$ says how. $s[i][j]$ names the **last** multiplication of $A\_i \cdots A\_j$; recurse on both sides:
 
 - $s[1][4] = 2$: $(A\_1 A\_2)(A\_3 A\_4)$
 - $s[1][2] = 1$ and $s[3][4] = 3$: each side is a single product
