@@ -2,9 +2,9 @@
   TOPIC · Coin change.
   Teaches: the fewest coins for an amount; greedy fails on coins 1, 3, 4 (3 coins against 2 at 6); the shape of an optimum (the coins before the last are a fewest payment of a - c; 3 + 3 for 6); a table of fewest coins (dp[a] in words, undefined when unpayable, the recurrence); the table drawn; unreachable amounts (coins 3, 5); the C++; a practice (coins 1, 4, 5 at 8: 2 against greedy's 4).
   Needs:   the dynamic-programming method, the knapsack (the unbounded variant).
-  Demos:   figures dp-coin-134, dp-coin-35 (tools/gen-dp-figures.mjs)
+  Demos:   coin-change (the registry's), right after the recurrence; figures dp-coin-134, dp-coin-35 (tools/gen-dp-figures.mjs)
   Program: code/coin-change/coin.cpp
-  Budget:  ~14 min, 8 slides.
+  Budget:  ~16 min, 9 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3.
 -->
 
@@ -55,6 +55,24 @@ Undefined when no coin qualifies.
 
 - $dp[0] = 0$: nothing to pay
 - each cell reads cells to its **left**: fill $a = 1, 2, \ldots$
+
+--
+
+## Demo: coin change
+
+<div class="algo-viz" data-algo="coin-change" data-config='{"width":900,"height":160,"chrome":{"costsInline":true}}'>
+<pre class="viz-fallback">
+   coins 1 3 4, amount 6
+   a:     0  1  2  3  4  5  6
+   dp:    0  1  2  1  1  2  2
+   coin:  -  1  1  3  4  1  3
+   read back from 6: coin 3, then coin[3] = 3: 6 = 3 + 3, 2 coins
+   greedy, largest coin first: 4 + 1 + 1, 3 coins
+[ interactive demo: open this deck on the course site ]
+</pre>
+</div>
+
+<small>Purple: the amount being filled. Orange: the rest a coin leaves, which is read. Red: a rest that cannot be paid (∞), so that coin is skipped.</small>
 
 --
 
