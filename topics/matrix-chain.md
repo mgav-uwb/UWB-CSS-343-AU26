@@ -1,10 +1,10 @@
 <!--
   TOPIC · Interval DP: matrix-chain order.
-  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the whole chain at k; each side is cheapest; best(1, n) = min over k of best(1, k) + p0 pk pn + best(k + 1, n); (AB)C is k = 2: 1,500 + 3,000 + 0); two tables, m and s, filled together (each side is a range: m[i][j] = best(i, j), s[i][j] the k that gives it; the same recurrence inside a range, terms in the order left, join, right); filling by range length; one cell worked (into m and into s); the two tables side by side for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
+  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the whole chain at k; each side is cheapest; best(1, n) = min over k of best(1, k) + p0 pk pn + best(k + 1, n); (AB)C is k = 2: 1,500 + 3,000 + 0); two tables, m and s, filled together (each side is a range: m[i][j] = best(i, j), s[i][j] the k that gives it; the same recurrence inside a range, terms in the order left, join, right); filling by range length; one cell worked (into m and into s); the two tables side by side for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; the demo (the fill, one split per frame, and the read-back; the top-row-first order halting); a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
   Needs:   the dynamic-programming method, grid DP.
-  Demos:   none (the tables are computed by code/matrix-chain/mc.cpp)
+  Demos:   matrix-chain (the registry's; the static tables are computed by code/matrix-chain/mc.cpp)
   Program: code/matrix-chain/mc.cpp
-  Budget:  ~28 min, 13 slides.
+  Budget:  ~30 min, 14 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3, and the Matrix-Chain Multiplication chapter.
 -->
 
@@ -157,6 +157,25 @@ $m[1][4] = 360$ says how much; $s$ says how. $s[i][j]$ names the **last** multip
 - $s[1][2] = 1$ and $s[3][4] = 3$: each side is a single product
 
 $((A\_1 A\_2)(A\_3 A\_4))$ costs $120 + 180 + 60 = 360$: the two products, then $4 \cdot 3 \cdot 5$ to join them.
+
+--
+
+## Demo: matrix chain
+
+<div class="algo-viz" data-algo="matrix-chain" data-config='{"width":900,"height":215,"chrome":{"costsInline":true}}'>
+<pre class="viz-fallback">
+   p = 4 10 3 12 5, filled by range length: length 2, then 3, then 4
+   m: cost   j=1  j=2  j=3  j=4        s: split   j=2  j=3  j=4
+   i=1         0  120  264  360        i=1          1    2    2
+   i=2              0  360  330        i=2               2    2
+   i=3                   0  180        i=3                    3
+   i=4                        0
+   read back: s[1][4] = 2, s[1][2] = 1, s[3][4] = 3: ((A1 A2)(A3 A4)), 360
+[ interactive demo: open this deck on the course site ]
+</pre>
+</div>
+
+<small>Orange: the two cells a split reads, its row to the left and its column below.</small>
 
 --
 
