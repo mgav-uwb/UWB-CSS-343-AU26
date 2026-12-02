@@ -1,6 +1,6 @@
 <!--
   TOPIC · Interval DP: matrix-chain order.
-  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the chain; each side is cheapest; (AB)C costs 1,500 + 0 + 3,000); a table of costs (m[i][j] and s[i][j] in words, the recurrence); filling by range length; one cell worked; the table for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
+  Teaches: why the order of a chain of matrix products matters (4,500 against 27,000); the Catalan number of orders; the shape of an optimum (the last multiplication splits the whole chain at k; each side is cheapest; best(1, n) = min over k of best(1, k) + p0 pk pn + best(k + 1, n); (AB)C is k = 2: 1,500 + 3,000 + 0); a table of costs (each side is a range: m[i][j] = best(i, j), s[i][j] its split; the same recurrence inside a range, terms in the order left, join, right); filling by range length; one cell worked; the table for p = 4 10 3 12 5 (360, ((A1A2)(A3A4))); the C++; reading the order back from s; a practice (p = 2 6 3 4: 60); Theta(n^3); other interval DPs.
   Needs:   the dynamic-programming method, grid DP.
   Demos:   none (the tables are computed by code/matrix-chain/mc.cpp)
   Program: code/matrix-chain/mc.cpp
@@ -53,29 +53,31 @@ Exponential, about $4^n$: trying them all is out.
 
 <div class="problem-card"><b>Sizes</b><table><tr><td>A</td><td>10 × 30</td></tr><tr><td>B</td><td>30 × 5</td></tr><tr><td>C</td><td>5 × 60</td></tr><tr><td>p</td><td>10, 30, 5, 60</td></tr></table></div>
 
-Take a cheapest order for $A\_i \cdots A\_j$, where $A\_k$ is $p\_{k-1} \times p\_k$. Its **last** multiplication joins $A\_i \cdots A\_k$ to $A\_{k+1} \cdots A\_j$ for some split $k$:
+$A\_k$ is $p\_{k-1} \times p\_k$. The **last** multiplication splits the whole chain at some $k$:
 
-- each side is multiplied in a cheapest order, or a cheaper side would make a cheaper whole
-- the last product costs $p\_{i-1}\\, p\_k\\, p\_j$
+$$A\_1 \cdots A\_n = (A\_1 \cdots A\_k)(A\_{k+1} \cdots A\_n)$$
 
-$(AB)C$ splits after B:
+- each side in its cheapest order: a cheaper side, a cheaper whole
+- the join, $p\_0 \times p\_k$ times $p\_k \times p\_n$, costs $p\_0\\, p\_k\\, p\_n$
 
-$$\underbrace{1{,}500}\_{AB} + \underbrace{0}\_{C} + \underbrace{10 \cdot 5 \cdot 60}\_{\text{join}} = 4{,}500$$
+$$\text{best}(1, n) = \min\_{1 \le k \lt n} \big( \text{best}(1, k) + p\_0\\, p\_k\\, p\_n + \text{best}(k+1, n) \big)$$
+
+$(AB)C$ is $k = 2$: $1{,}500 + 10 \cdot 5 \cdot 60 + 0 = 4{,}500$.
 
 --
 
 ## A table of costs
 
-Let's build a table: cell $m[i][j]$ is the fewest scalar multiplications for $A\_i \cdots A\_j$; $s[i][j]$ is its best split. To extend it, try every split:
+Each side is a range, and so are its sides. Let's build a table: $m[i][j] = \text{best}(i, j)$, the fewest scalar multiplications for $A\_i \cdots A\_j$, and $s[i][j]$ its best split. The same split, inside a range:
 
 <div class="def"><span class="tag">Recurrence (matrix chain)</span>
 
-$$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + m[k+1][j] + p\_{i-1}\\, p\_k\\, p\_j \big)$$
+$$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + p\_{i-1}\\, p\_k\\, p\_j + m[k+1][j] \big)$$
 
 </div>
 
-- $m[i][i] = 0$: a single matrix needs no multiplication
-- each cell reads **shorter** ranges, which decides the fill order
+- $m[i][i] = 0$: one matrix, no multiplication
+- each cell reads **shorter** ranges: that decides the fill order
 
 --
 
@@ -103,7 +105,7 @@ $$m[1][2] = 4 \cdot 10 \cdot 3 = 120, \qquad m[2][3] = 10 \cdot 3 \cdot 12 = 360
 
 Then $m[1][3]$ tries both splits:
 
-$$\begin{aligned} k = 1:\quad & m[1][1] + m[2][3] + 4 \cdot 10 \cdot 12 = 0 + 360 + 480 = 840 \\\\ k = 2:\quad & m[1][2] + m[3][3] + 4 \cdot 3 \cdot 12 = 120 + 0 + 144 = \mathbf{264} \end{aligned}$$
+$$\begin{aligned} k = 1:\quad & m[1][1] + 4 \cdot 10 \cdot 12 + m[2][3] = 0 + 480 + 360 = 840 \\\\ k = 2:\quad & m[1][2] + 4 \cdot 3 \cdot 12 + m[3][3] = 120 + 144 + 0 = \mathbf{264} \end{aligned}$$
 
 $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 
@@ -173,7 +175,7 @@ $p = 2, 6, 3, 4$: $A\_1$ is $2 \times 6$, $A\_2$ $6 \times 3$, $A\_3$ $3 \times 
 
 <details class="answer"><summary>Answer:</summary>
 
-$m[1][2] = 36$, $m[2][3] = 72$; $m[1][3] = \min(0 + 72 + 2 \cdot 6 \cdot 4,\\ 36 + 0 + 2 \cdot 3 \cdot 4) = \min(120, 60) = $ **60**: $(A\_1 A\_2) A\_3$.
+$m[1][2] = 36$, $m[2][3] = 72$; $m[1][3] = \min(0 + 2 \cdot 6 \cdot 4 + 72,\\ 36 + 2 \cdot 3 \cdot 4 + 0) = \min(120, 60) = $ **60**: $(A\_1 A\_2) A\_3$.
 
 </details>
 
