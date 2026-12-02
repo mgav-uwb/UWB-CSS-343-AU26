@@ -18,12 +18,12 @@
 
 ## The order matters
 
-Multiplying a $p \times q$ matrix by a $q \times r$ one takes $pqr$ scalar multiplications. Three matrices: $A$ is $10 \times 30$, $B$ is $30 \times 5$, $C$ is $5 \times 60$.
+A $p \times q$ times a $q \times r$ matrix costs $pqr$ scalar multiplications. $A$ is $10 \times 30$, $B$ is $30 \times 5$, $C$ is $5 \times 60$:
 
-| order | work |
-| --- | --: |
-| $(AB)C$ | $10 \cdot 30 \cdot 5 + 10 \cdot 5 \cdot 60 = 4{,}500$ |
-| $A(BC)$ | $30 \cdot 5 \cdot 60 + 10 \cdot 30 \cdot 60 = 27{,}000$ |
+<div><img src="../../topics/figures/dp/dp-mc-order.svg" style="height:312px" alt="
+   (AB)C: A x B = AB (10 x 5): 10 * 30 * 5 = 1,500; AB x C (10 x 60): 10 * 5 * 60 = 3,000; total 4,500
+   A(BC): B x C = BC (30 x 60): 30 * 5 * 60 = 9,000; A x BC (10 x 60): 10 * 30 * 60 = 18,000; total 27,000
+   matrices drawn to scale; the large intermediate BC makes A(BC) six times the work"></div>
 
 The same product, six times the work.
 
@@ -31,7 +31,15 @@ The same product, six times the work.
 
 ## How many orders?
 
-$n$ matrices can be parenthesized in $C\_{n-1}$ ways, a Catalan number:
+$n$ matrices have $C\_{n-1}$ orders, a Catalan number:
+
+<div class="thm"><span class="tag">Theorem (Catalan numbers)</span>
+
+$$C\_k = \frac{1}{k+1}\binom{2k}{k} \sim \frac{4^k}{k^{3/2}\sqrt{\pi}}$$
+
+$\sim$: the ratio tends to 1 (0.94 at $k = 19$, 20 matrices).
+
+</div>
 
 | $n$ | 3 | 4 | 10 | 20 |
 | --- | --: | --: | --: | --: |
