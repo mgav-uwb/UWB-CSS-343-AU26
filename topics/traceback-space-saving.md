@@ -1,18 +1,18 @@
 <!--
   TOPIC · Traceback and space-saving.
-  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; ties: which solution each code's comparison reports (LIS, matrix chain with p = 2 2 2 2, knapsack, LCS); what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (forward is the unbounded knapsack), counted on one item; value against solution; Hirschberg's divide and conquer for the solution in linear space; a practice choosing the table.
+  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; ties: which solution each code's comparison reports (LIS, matrix chain with p = 2 2 2 2, knapsack, LCS); what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (forward is the unbounded knapsack), counted on one item; value against solution (Hirschberg, for the solution in linear space, is the appendix topics/hirschberg.md); a practice choosing the table.
   Needs:   LCS, knapsack, edit distance, rod cutting.
   Demos:   figure dp-tb-help (tools/gen-dp-figures.mjs)
   Program: code/space-saving/rolling.cpp
-  Budget:  ~28 min, 13 slides.
+  Budget:  ~26 min, 12 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 4, and the Traceback and Space-Saving chapter.
 -->
 
 ### Traceback and space
 
-> Dan Hirschberg showed in 1975 that a longest common subsequence, not just its length, can be found in space proportional to the strings' length.
+> Unix `diff` finds a longest common subsequence of two files' lines and prints what lies outside it as the changes; James Hunt and Douglas McIlroy described its algorithm in 1976.
 
-<small>D. S. Hirschberg, “A Linear Space Algorithm for Computing Maximal Common Subsequences,” Communications of the ACM 18(6), 1975</small>
+<small>J. W. Hunt and M. D. McIlroy, “An Algorithm for Differential File Comparison,” Computing Science Technical Report 41, Bell Laboratories, 1976</small>
 
 --
 
@@ -159,22 +159,9 @@ Forward reuses the item: the **unbounded** knapsack.
 | --- | --- | --- |
 | the optimal **value** | the rows still read | $\Theta(n)$ or $\Theta(W)$ |
 | the **solution**, by the walk | the whole table | $\Theta(mn)$ or $\Theta(nW)$ |
-| the **solution**, in little space | Hirschberg (LCS, edit distance) | $\Theta(\min(m, n))$ |
+| the **solution**, in little space | Hirschberg (LCS, edit distance; appendix) | $\Theta(\min(m, n))$ |
 
 Decide which before choosing the table.
-
---
-
-## Hirschberg: both
-
-LCS or edit distance, with the solution, in $\Theta(\min(m, n))$ space:
-
-1. split $A$ at its middle row
-2. a **forward** and a **backward** rolling-row pass score each column of that row
-3. the best column is where an optimal path crosses it: split $B$ there
-4. recurse on both halves
-
-$\Theta(mn)$ time, about twice one fill.
 
 --
 
