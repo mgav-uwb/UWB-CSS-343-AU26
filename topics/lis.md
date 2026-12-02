@@ -1,10 +1,10 @@
 <!--
   TOPIC · The longest increasing subsequence.
-  Teaches: the problem (3 1 4 1 5 9 2 6: 4); why "the best of the first i" does not close and "the longest ending at i" does; the recurrence; the table drawn; the C++ with from[] for the read-back; reading a subsequence back; a practice (10 9 2 5 3 7 101 18: 4); the O(n log n) method, named.
+  Teaches: the problem (3 1 4 1 5 9 2 6: 4); why "the best of the first i" does not close and "the longest ending at i" does; the recurrence; the table drawn; the C++ with from[] for the read-back; reading a subsequence back; the demo (each i scans every earlier j; the read-back); a practice (10 9 2 5 3 7 101 18: 4); the O(n log n) method, named.
   Needs:   the dynamic-programming method, the recipe (choosing the subproblem).
-  Demos:   figures dp-lis, dp-lis-ex (tools/gen-dp-figures.mjs)
+  Demos:   lis (the registry's); figures dp-lis, dp-lis-ex (tools/gen-dp-figures.mjs)
   Program: code/lis/lis.cpp
-  Budget:  ~16 min, 8 slides.
+  Budget:  ~18 min, 9 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 3.
 -->
 
@@ -90,6 +90,23 @@ $\Theta(n^2)$ time, $\Theta(n)$ space.
 Start at an index with the largest $dp$, follow `from[]` to $-1$, and reverse:
 
 From index 5: $5 \to 4 \to 2 \to 0 \to -1$, the 9, 5, 4 and 3; reversed, **3 4 5 9**.
+
+--
+
+## Demo: LIS
+
+<div class="algo-viz" data-algo="lis" data-config='{"width":900,"height":190,"chrome":{"costsInline":true}}'>
+<pre class="viz-fallback">
+   i:     0  1  2  3  4  5  6  7
+   a:     3  1  4  1  5  9  2  6
+   dp:    1  1  2  1  3  4  2  4
+   from: -1 -1  0 -1  2  4  1  4
+   max dp = 4, first at index 5: 5 -> 4 -> 2 -> 0, reversed 3 4 5 9
+[ interactive demo: open this deck on the course site ]
+</pre>
+</div>
+
+<small>Orange: an earlier smaller value, whose run can be extended. Red: larger or equal, so it cannot.</small>
 
 --
 
