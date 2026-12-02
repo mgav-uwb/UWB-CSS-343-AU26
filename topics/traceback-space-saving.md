@@ -1,10 +1,10 @@
 <!--
   TOPIC · Traceback and space-saving.
-  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; ties: which solution each code's comparison reports (LIS, matrix chain with p = 2 2 2 2, knapsack, LCS); what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (forward is the unbounded knapsack), counted on one item; value against solution (Hirschberg, for the solution in linear space, is the appendix topics/hirschberg.md); a practice choosing the table.
+  Teaches: every traceback in one pattern (start at the answer, step to the choice that explains the cell, reverse); stored choices against recomputed ones, drawn on an LCS table with stored arrows; ties: which solution each code's comparison reports (LIS, matrix chain with p = 2 2 2 2, knapsack, LCS); what the traceback costs in space; keeping only the rows still read; std::swap; edit distance in two rows in C++; the one-row knapsack and why it sweeps backward (the forward sweep, the unbounded knapsack, is the appendix topics/one-row-forward.md); value against solution (Hirschberg, for the solution in linear space, is the appendix topics/hirschberg.md); a practice choosing the table.
   Needs:   LCS, knapsack, edit distance, rod cutting.
   Demos:   figure dp-tb-help (tools/gen-dp-figures.mjs)
   Program: code/space-saving/rolling.cpp
-  Budget:  ~26 min, 12 slides.
+  Budget:  ~24 min, 11 slides.
   Ported from Summer 2026 L15-dp-ii.md, part 4, and the Traceback and Space-Saving chapter.
 -->
 
@@ -137,19 +137,6 @@ int knapsackOneRow(const vector<int>& value, const vector<int>& weight, int W) {
 ```
 
 The take reads $K[w - \text{weight}]$, to the **left**. Sweeping **right to left**, that cell still holds the **previous** row: item $i$ is not in it yet. The loop stops at $\text{weight}\_i$: a smaller capacity cannot hold item $i$, so leaving $K[w]$ alone is the skip.
-
---
-
-## Forward is unbounded
-
-One item, value 7, weight 3; $W = 9$, caught at $w = 6$:
-
-<div><img src="../../topics/figures/dp/dp-knap-row.svg" style="height:360px" alt="
-   backward, 9 8 7 done, now 6: K = 0 0 0 0 0 0 ? 7 7 7; reads K[3] = 0 (row i - 1): 7, the item once; K[9] ends at 7
-   forward, 3 4 5 done, now 6: K = 0 0 0 7 7 7 ? 0 0 0; reads K[3] = 7 (row i): 14, taken twice; K[9] ends at 21, three copies
-   cells 0 to 2: below the weight, never touched (the skip)"></div>
-
-Forward reuses the item: the **unbounded** knapsack.
 
 --
 

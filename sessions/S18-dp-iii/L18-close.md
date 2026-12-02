@@ -25,7 +25,7 @@ The choice decides the recurrence; the recurrence decides the order.
 
 - traceback: from the answer, step to the choice that explains each cell, then reverse
 - the walk needs the whole table; the value needs only the rows still read
-- one-row knapsack: backward for 0/1, forward for unbounded
+- one-row knapsack: sweep backward, so each item is taken at most once
 - appendix, after the close: Hirschberg, the solution in linear space (PA3's extra credit)
 
 --
