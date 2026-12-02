@@ -49,6 +49,8 @@ Let's build a table: cell $dp[a]$ is the fewest coins that pay $a$, **undefined*
 
 $$dp[a] = 1 + \min\_{c \le a,\\ dp[a - c] \text{ defined}} dp[a - c], \qquad dp[0] = 0$$
 
+Undefined when no coin qualifies.
+
 </div>
 
 - $dp[0] = 0$: nothing to pay
@@ -69,10 +71,10 @@ $dp[6] = 2$: the coin 3 after $dp[3] = 1$.
 ## Unreachable amounts
 
 <div><img src="../../topics/figures/dp/dp-coin-35.svg" style="height:170px" alt="
-   coins 3, 5: dp[0..8] = 0, -, -, 1, -, 1, 2, -, 2
+   coins 3, 5: dp[0..8] = 0, ∞, ∞, 1, ∞, 1, 2, ∞, 2
    1, 2, 4 and 7 cannot be paid"></div>
 
-With $\lbrace 3, 5 \rbrace$, amounts 1, 2, 4 and 7 cannot be paid. A candidate counts only if $a - c$ **can** be paid.
+With $\lbrace 3, 5 \rbrace$, amounts 1, 2, 4 and 7 cannot be paid: **undefined**, drawn ∞ here, stored as `NONE` ($-1$) in the code. A candidate counts only if $a - c$ **can** be paid.
 
 --
 

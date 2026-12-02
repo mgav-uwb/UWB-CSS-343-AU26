@@ -15,8 +15,8 @@ using namespace std;
 int matrixChain(const vector<int>& p,         // the n + 1 dimensions
                 vector<vector<int>>& m, vector<vector<int>>& s) {
     int n = (int)p.size() - 1;                // n matrices
-    m.assign(n + 2, vector<int>(n + 2, 0));   // all 0: m[i][i] = 0, one matrix
-    s.assign(n + 2, vector<int>(n + 2, 0));   // the winning splits
+    m.assign(n + 1, vector<int>(n + 1, 0));   // all 0: m[i][i] = 0, one matrix
+    s.assign(n + 1, vector<int>(n + 1, 0));   // winning splits; index 0 unused
     for (int L = 2; L <= n; L++)              // range length, shortest first
         for (int i = 1; i + L - 1 <= n; i++) {   // every start i
             int j = i + L - 1; m[i][j] = INT_MAX;   // end j; nothing tried yet

@@ -28,11 +28,9 @@ A subsequence keeps the order and may skip; "strictly" means equal values do not
 
 ## The first subproblem fails
 
-<div class="problem-card"><b>a</b><table><tr><td>3</td><td>1</td><td>4</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td></tr></table></div>
-
 Try $dp[i]$ = the LIS of the first $i$ elements. To extend it by $a[i]$, we need to know **the last element** of that subsequence, and $dp[i]$ does not say.
 
-`3 1 4 1`: the LIS of the prefix is 2 (`3 4` or `1 4`); whether 2 extends it depends on which one.
+`3 1 4` and `1 2 0` both have an LIS of length 2. Append 3: `1 2 3` grows to 3, but `3 1 4 3` stays at 2. The length alone cannot tell the two apart.
 
 --
 
@@ -87,11 +85,11 @@ $\Theta(n^2)$ time, $\Theta(n)$ space.
 
 ## Reading it back
 
-<div class="problem-card"><b>a and dp</b><table><tr><td>a</td><td>3</td><td>1</td><td>4</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td></tr><tr><td>dp</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td><td>4</td><td>2</td><td>4</td></tr></table></div>
+<div class="problem-card"><b>a, dp and from</b><table><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>a</td><td>3</td><td>1</td><td>4</td><td>1</td><td>5</td><td>9</td><td>2</td><td>6</td></tr><tr><td>dp</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td><td>4</td><td>2</td><td>4</td></tr><tr><td>from</td><td>-1</td><td>-1</td><td>0</td><td>-1</td><td>2</td><td>4</td><td>1</td><td>4</td></tr></table></div>
 
 Start at an index with the largest $dp$, follow `from[]` to $-1$, and reverse:
 
-`3 1 4 1 5 9 2 6`: the 9 (index 5) ← the 5 ← the 4 ← the 3: **3 4 5 9**.
+From index 5: $5 \to 4 \to 2 \to 0 \to -1$, the 9, 5, 4 and 3; reversed, **3 4 5 9**.
 
 --
 

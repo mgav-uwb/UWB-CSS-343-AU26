@@ -43,7 +43,7 @@ Exponential, about $4^n$: trying them all is out.
 
 ## The shape of an optimum
 
-<div class="problem-card"><b>Sizes</b><table><tr><td>A</td><td>10 × 30</td></tr><tr><td>B</td><td>30 × 5</td></tr><tr><td>C</td><td>5 × 60</td></tr></table></div>
+<div class="problem-card"><b>Sizes</b><table><tr><td>A</td><td>10 × 30</td></tr><tr><td>B</td><td>30 × 5</td></tr><tr><td>C</td><td>5 × 60</td></tr><tr><td>p</td><td>10, 30, 5, 60</td></tr></table></div>
 
 Take a cheapest order for $A\_i \cdots A\_j$, where $A\_k$ is $p\_{k-1} \times p\_k$. Its **last** multiplication joins $A\_i \cdots A\_k$ to $A\_{k+1} \cdots A\_j$ for some split $k$:
 
@@ -73,22 +73,29 @@ $$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + m[k+1][j] + p\_{i-1}\\, p\_k\\
 
 ## Fill by range length
 
-$m[i][j]$ reads $m[i][k]$ and $m[k+1][j]$: **shorter** ranges. So fill by length:
+Each cell reads **shorter** ranges, so fill one diagonal at a time, length 1 first:
 
-- length 1: $m[i][i] = 0$, a single matrix
-- length 2, then 3, and so on, up to the whole chain $m[1][n]$
+<div><img src="../../topics/figures/dp/dp-mc-fill.svg" style="height:315px" alt="
+   range lengths j - i + 1 in the upper triangle:
+   i = 1: 1 2 3 4
+   i = 2:   1 2 3
+   i = 3:     1 2
+   i = 4:       1
+   m[1][4] reads row 1 to its left and column 4 below it: all shorter"></div>
 
-In the table, that is one diagonal at a time.
+Row by row would reach $m[1][4]$ before $m[2][4]$.
 
 --
 
 ## One cell
 
-$p = 4, 10, 3, 12, 5$: $A\_1$ is $4 \times 10$, $A\_2$ $10 \times 3$, $A\_3$ $3 \times 12$, $A\_4$ $12 \times 5$.
+$p = 4, 10, 3, 12, 5$. Length 2 first, one product each:
 
-$m[1][3]$, split $k = 1$: $\\; m[1][1] + m[2][3] + 4 \cdot 10 \cdot 12 = 0 + 360 + 480 = 840$
+$$m[1][2] = 4 \cdot 10 \cdot 3 = 120, \qquad m[2][3] = 10 \cdot 3 \cdot 12 = 360$$
 
-split $k = 2$: $\\; m[1][2] + m[3][3] + 4 \cdot 3 \cdot 12 = 120 + 0 + 144 = \mathbf{264}$
+Then $m[1][3]$ tries both splits:
+
+$$\begin{aligned} k = 1:\quad & m[1][1] + m[2][3] + 4 \cdot 10 \cdot 12 = 0 + 360 + 480 = 840 \\\\ k = 2:\quad & m[1][2] + m[3][3] + 4 \cdot 3 \cdot 12 = 120 + 0 + 144 = \mathbf{264} \end{aligned}$$
 
 $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 
@@ -108,7 +115,7 @@ $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 | $s$ | $j = 2$ | 3 | 4 |
 | --- | --: | --: | --: |
 | $i = 1$ | 1 | 2 | **2** |
-| 2 | 2 | 2 | 2 |
+| 2 | | 2 | 2 |
 | 3 | | | 3 |
 
 --
@@ -120,8 +127,8 @@ $m[1][3] = 264$, with the split $s[1][3] = 2$: $(A\_1 A\_2) A\_3$.
 int matrixChain(const vector<int>& p,         // the n + 1 dimensions
                 vector<vector<int>>& m, vector<vector<int>>& s) {
     int n = (int)p.size() - 1;                // n matrices
-    m.assign(n + 2, vector<int>(n + 2, 0));   // all 0: m[i][i] = 0, one matrix
-    s.assign(n + 2, vector<int>(n + 2, 0));   // the winning splits
+    m.assign(n + 1, vector<int>(n + 1, 0));   // all 0: m[i][i] = 0, one matrix
+    s.assign(n + 1, vector<int>(n + 1, 0));   // winning splits; index 0 unused
     for (int L = 2; L <= n; L++)              // range length, shortest first
         for (int i = 1; i + L - 1 <= n; i++) {   // every start i
             int j = i + L - 1; m[i][j] = INT_MAX;   // end j; nothing tried yet
@@ -134,6 +141,8 @@ int matrixChain(const vector<int>& p,         // the n + 1 dimensions
     return m[1][n];                           // the whole chain
 }
 ```
+
+<small>Homework 9's chains (400 matrices, sizes to 1,000) overflow `int`: there, use `long long`, `LLONG_MAX` and `(long long)p[i - 1] * p[k] * p[j]`.</small>
 
 --
 

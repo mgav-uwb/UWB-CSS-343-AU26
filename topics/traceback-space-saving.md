@@ -19,9 +19,8 @@
 ## Every traceback
 
 1. start at the **answer** cell
-2. step to the cell whose choice **explains** this one's value
-3. stop at a base case
-4. **reverse** the steps: they come out last first
+2. step to the cell that **explains** this value
+3. stop at a base case; **reverse** the steps
 
 | DP | a step goes to |
 | --- | --- |
@@ -29,6 +28,7 @@
 | LCS | diagonal on a match, else the larger of up and left |
 | knapsack | the row above, at $w$ or $w - \text{weight}$ |
 | edit distance | a neighbour exactly one less, or the free diagonal |
+| matrix chain | **both** sides of the split $s[i][j]$: a recursion, not a walk |
 
 --
 
@@ -136,20 +136,20 @@ int knapsackOneRow(const vector<int>& value, const vector<int>& weight, int W) {
 }
 ```
 
-The take reads $K[w - \text{weight}]$, to the **left**. Sweeping **right to left**, that cell still holds the **previous** row: item $i$ is not in it yet.
+The take reads $K[w - \text{weight}]$, to the **left**. Sweeping **right to left**, that cell still holds the **previous** row: item $i$ is not in it yet. The loop stops at $\text{weight}\_i$: a smaller capacity cannot hold item $i$, so leaving $K[w]$ alone is the skip.
 
 --
 
-## Forward is the unbounded knapsack
+## Forward is unbounded
 
-One item, value 7, weight 3; $W = 9$:
+One item, value 7, weight 3; $W = 9$, caught at $w = 6$:
 
-| sweep | $K[0..9]$ after the item | $K[9]$ |
-| --- | --- | --: |
-| backward | 0 0 0 7 7 7 7 7 7 7 | **7**: one copy |
-| forward | 0 0 0 7 7 7 14 14 14 21 | **21**: three copies |
+<div><img src="../../topics/figures/dp/dp-knap-row.svg" style="height:360px" alt="
+   backward, 9 8 7 done, now 6: K = 0 0 0 0 0 0 ? 7 7 7; reads K[3] = 0 (row i - 1): 7, the item once; K[9] ends at 7
+   forward, 3 4 5 done, now 6: K = 0 0 0 7 7 7 ? 0 0 0; reads K[3] = 7 (row i): 14, taken twice; K[9] ends at 21, three copies
+   cells 0 to 2: below the weight, never touched (the skip)"></div>
 
-Forward, $K[w - 3]$ may already include the item, so it is taken again: that is the **unbounded** knapsack.
+Forward reuses the item: the **unbounded** knapsack.
 
 --
 

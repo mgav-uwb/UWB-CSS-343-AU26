@@ -110,15 +110,15 @@ $\Theta(mn)$ time and space; one row is enough for the value alone.
 
 ## Worksheet: a grid
 
-Costs, row by row: `2 1 3` / `4 2 1` / `1 5 2`. Fill the table. What does the cheapest path cost, and does stepping to the cheaper neighbour find it?
+Fill the table for these costs. What does the cheapest path cost, and does stepping to the cheaper neighbour find it?
 
-<details class="answer"><summary>Answer:</summary>
-
-$dp$: `2 3 6` / `6 5 6` / `7 10 8`.
-
-**8**: right, down, right, down (2, 1, 2, 1, 2). Here greedy finds it; on the lecture's grid it pays 9 against 7.
-
+<div style="display:flex;gap:1.4em;align-items:flex-start;justify-content:center">
+<table><tr><th colspan="3">cost</th></tr><tr><td>2</td><td>1</td><td>3</td></tr><tr><td>4</td><td>2</td><td>1</td></tr><tr><td>1</td><td>5</td><td>2</td></tr></table>
+<details class="answer" style="margin:0;max-width:60%"><summary>Answer:</summary>
+<table><tr><th colspan="3">dp</th></tr><tr><td>2</td><td>3</td><td>6</td></tr><tr><td>6</td><td>5</td><td>6</td></tr><tr><td>7</td><td>10</td><td><b>8</b></td></tr></table>
+<p><b>8</b>: right, down, right, down (2, 1, 2, 1, 2). Greedy finds it here; on the lecture's grid it pays 9 against 7.</p>
 </details>
+</div>
 
 --
 
@@ -146,13 +146,13 @@ $\text{paths}[0][0] = 1$. An $m \times n$ grid has $\binom{m+n-2}{m-1}$ paths, $
 
 A blocked cell holds **0** paths, so no path passes through it:
 
-<div><img src="../../topics/figures/dp/dp-grid-wall.svg" style="height:220px" alt="
+<div><img src="../../topics/figures/dp/dp-grid-wall.svg" style="height:195px" alt="
    3 x 3 with the centre blocked:
    1 1 1
    1 0 1
    1 1 2   two paths: around the top and around the left"></div>
 
-The centre removes four of the six paths.
+The centre removes four of the six paths. A blocked cell on the **top row or left column** cuts off every cell after it on that edge: the edges are not automatically 1.
 
 --
 
