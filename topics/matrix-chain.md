@@ -68,30 +68,27 @@ $(AB)C$ is $k = 2$: $1{,}500 + 10 \cdot 5 \cdot 60 + 0 = 4{,}500$.
 
 ## A table of costs
 
-Each side is a range, and so are its sides. Let's build a table: $m[i][j] = \text{best}(i, j)$, the fewest scalar multiplications for $A\_i \cdots A\_j$, and $s[i][j]$ its best split. The same split, inside a range:
+Each side is a range, and so are its sides. Let's build a table: $m[i][j] = \text{best}(i, j)$, the fewest scalar multiplications for $A\_i \cdots A\_j$, and $s[i][j]$ its best split:
 
 <div class="def"><span class="tag">Recurrence (matrix chain)</span>
 
-$$m[i][j] = \min\_{i \le k \lt j} \big( m[i][k] + p\_{i-1}\\, p\_k\\, p\_j + m[k+1][j] \big)$$
+$$\begin{aligned} m[i][i] &= 0 \qquad \text{(one matrix: nothing to multiply)} \\\\ m[i][j] &= \min\_{i \le k \lt j} \big( m[i][k] + p\_{i-1}\\, p\_k\\, p\_j + m[k+1][j] \big) \end{aligned}$$
 
 </div>
-
-- $m[i][i] = 0$: one matrix, no multiplication
-- each cell reads **shorter** ranges: that decides the fill order
 
 --
 
 ## Fill by range length
 
-Each cell reads **shorter** ranges, so fill one diagonal at a time, length 1 first:
+A cell reads its row to the left and its column below, one pair per split $k$: all **shorter**. So fill by diagonals:
 
-<div><img src="../../topics/figures/dp/dp-mc-fill.svg" style="height:315px" alt="
-   range lengths j - i + 1 in the upper triangle:
-   i = 1: 1 2 3 4
-   i = 2:   1 2 3
-   i = 3:     1 2
-   i = 4:       1
-   m[1][4] reads row 1 to its left and column 4 below it: all shorter"></div>
+<div><img src="../../topics/figures/dp/dp-mc-fill.svg" style="height:280px" alt="
+   the upper triangle, i = 1..4, j = 1..4: the diagonal holds 0 (m[i][i] = 0, the base case); the rest blank, shaded by length
+   m[1][4] = the min of
+     k = 1: m[1][1] + p0 p1 p4 + m[2][4]
+     k = 2: m[1][2] + p0 p2 p4 + m[3][4]
+     k = 3: m[1][3] + p0 p3 p4 + m[4][4]
+   each pair: row 1 to the left, column 4 below, both shorter ranges"></div>
 
 Row by row would reach $m[1][4]$ before $m[2][4]$.
 
