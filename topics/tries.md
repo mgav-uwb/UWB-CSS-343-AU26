@@ -18,11 +18,15 @@
 
 ## String keys
 
-A BST of $N$ strings: $O(\log N)$ comparisons, each up to $L$ characters. A **trie** reads each character of the key once:
+<div class="def"><span class="tag">Definition (trie)</span>
+
+A tree of string keys that reads each character of a key once:
 
 - one node per **prefix** of the stored keys; the root is the empty string
 - each edge is a character; a key is a path from the root
 - a node is **word-marked** when a stored key ends there
+
+</div>
 
 --
 
