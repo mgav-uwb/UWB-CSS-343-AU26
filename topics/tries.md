@@ -1,6 +1,6 @@
 <!--
   TOPIC · Tries.
-  Teaches: string keys and the cost of comparing them; the R-way trie (one node per prefix, the root the empty string, word-marked nodes); the node in C++; search and insert in C++ and drawn; a practice (she, sea, sells: 9 nodes); the trie demo; Theta(L) per operation and the memory of R links per node; ternary search tries and radix trees for less memory; tries against hash tables and BSTs.
+  Teaches: string keys and the cost of comparing them; the R-way trie (one node per prefix, the root the empty string, word-marked nodes); the node in C++ (R child slots: an R-ary tree); search and insert in C++ and drawn; a practice (she, sea, sells: 9 nodes); the trie demo; Theta(L) per operation and the memory of R links per node; ternary search tries (three links per node: a ternary tree, a BST only within one position) and radix trees for less memory; tries against hash tables and BSTs.
   Needs:   binary search trees, hashing (for the comparison).
   Demos:   trie (registry slug); figures str-trie-search-chain, str-trie-insert, str-trie-sss, str-tst-positions, str-radix (tools/gen-string-figures.mjs)
   Program: code/tries/trie.cpp
@@ -37,7 +37,7 @@ struct Node {
 };
 ```
 
-`next[c - 'a']` is the child for character `c`, or `nullptr`. A word-marked node need not be a leaf: `she` ends inside `shells`.
+`next[c - 'a']` is the child for character `c`, or `nullptr`. Every node has $R$ child slots: an **$R$-ary** tree, not a binary one. A word-marked node need not be a leaf: `she` ends inside `shells`.
 
 --
 
@@ -136,12 +136,22 @@ The seven keys `she sells sea shells by the shore`: 20 nodes, **520** links, alm
 
 ## Less memory
 
-<div><img src="../../topics/figures/strings/str-tst-positions.svg" style="height:250px" alt="
-   the ternary search trie for she, sells, sea, shells, by, the, shore: 19 nodes, 57 links,
-   each a character with left, mid and right links; mid advances to the next position"></div>
+<div style="display:flex; align-items:center; justify-content:center; gap:24px">
+<div class="def" style="min-width:0; flex:1; margin:0"><span class="tag">Definition (ternary search trie)</span>
 
-- **ternary search trie** (above): a character and three links per node, 19 nodes and 57 links; left and right search one position, mid moves on
-- **radix tree**: a chain of one-child nodes becomes one edge labeled with a substring
+**Three** links per node, not $R$ slots: a ternary tree. Each node holds a character $c$:
+
+- **left** ($\lt c$), **right** ($\gt c$): **same** position
+- **mid** ($= c$): the **next** position
+
+</div>
+<img src="../../topics/figures/strings/str-tst-positions.svg" style="height:240px" alt="
+   the ternary search trie for she, sells, sea, shells, by, the, shore: 19 nodes, 57 links,
+   each a character with left, mid and right links; mid advances to the next position">
+</div>
+
+- **TST**: 57 links for the seven keys, against 520
+- **radix tree**: a chain of one-child nodes becomes one edge
 
 --
 
