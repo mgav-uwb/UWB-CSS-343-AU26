@@ -1,0 +1,84 @@
+# CSS 343 AU26: build and publish the site, with the answer keys that are open.
+#
+# The site is built exactly as the branch build did (Jekyll, github-pages), then each
+# answer key that is open now (keys/release.json: opens after its quiz, closes one
+# week after the final) is decrypted INTO THE BUILT SITE ONLY, with the
+# QUIZ_KEYS_PASSPHRASE secret. Nothing decrypted is committed, so a key leaves the
+# site at the first build after it closes.
+#
+# Runs on every push, and every 15 minutes; a scheduled run publishes only when the
+# set of open keys differs from the live site's keys/released/manifest.json.
+# Source of truth: css343/.github/workflows/ in the private repository (deploy.sh copies it).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.due.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Has a key opened or closed?
+        id: due
+        run: |
+          want="$(python3 keys/release.py --due)"
+          live="$(curl -fsS "${{ steps.pages.outputs.base_url }}/keys/released/manifest.json?t=$(date +%s)" \
+                  | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin)["released"]))' || echo "unknown")"
+          echo "open now: [$want]; live: [$live]"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$want" = "$live" ]; then
+            echo "publish=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build with Jekyll
+        if: steps.due.outputs.publish == 'yes'
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Add the open answer keys
+        if: steps.due.outputs.publish == 'yes'
+        env:
+          QUIZ_KEYS_PASSPHRASE: ${{ secrets.QUIZ_KEYS_PASSPHRASE }}
+        run: |
+          python3 keys/release.py --out "$RUNNER_TEMP/released"
+          sudo mkdir -p _site/keys/released
+          sudo cp -r "$RUNNER_TEMP/released/." _site/keys/released/
+
+      - if: steps.due.outputs.publish == 'yes'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
