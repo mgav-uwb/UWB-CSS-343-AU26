@@ -202,8 +202,9 @@ $fail$ of `AABAAB` is `0 1 0 1 2 3`. At `text[5]`: $j = 5 \to 2 \to 1$, then a m
 
 ## The search, unrolled
 
-<div><img src="../../topics/figures/strings/str-kmp-trace-search.svg" style="height:470px" alt="
-   ABABABB (fail 0 0 1 2 3 4 0) in ABABAABABABB, one row per comparison (line, i, t[i], j, p[j], then):
+<div><img src="../../topics/figures/strings/str-kmp-trace-search.svg" style="height:500px" alt="
+   ABABABB in ABABAABABABB; on top, p and its table fail = 0 0 1 2 3 4 0, above the text t
+   then one row per comparison (line, i, t[i], j, p[j], then):
    if    i = 0 to 4: A B A B A match, j = 1 to 5
    while i = 5: A vs p[5] = B, mismatch: j = fail[4] = 3
    while i = 5: A vs p[3] = B, mismatch: j = fail[2] = 1
@@ -236,7 +237,7 @@ Each text character costs **one comparison per fall-back, plus one**.
 </pre>
 </div>
 
-<small>Run **BF vs KMP** on the default, then on the preset `A^40B / A^6B`, where brute force backs up at every alignment.</small>
+<small>Run **BF vs KMP**, then pick a longer text from **examples…** above the left text.</small>
 
 --
 

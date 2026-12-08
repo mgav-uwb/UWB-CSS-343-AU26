@@ -1328,235 +1328,260 @@ fn kmp_search(t: &amp;str, p: &amp;str) -&gt; i32 {
         \(t[i]\).</p>
         <figure class="wide">
 <!-- gen:str kmp-trace-search -->
-<svg viewBox="0 0 722 502" role="img" style="max-width:866px" font-family="system-ui, sans-serif" aria-label="KMP searching for ABABABB (fail = 0 0 1 2 3 4 0) in ABABAABABABB, one row per comparison: the line of code that makes it (while or if), i, t[i], j, p[j], the pattern drawn at alignment i − j with the compared cell coloured, and what happens next. At i = 5 the while loop runs three times, j = 5, 3, 1, falling to fail[4] = 3, fail[2] = 1 and fail[0] = 0, and then the if matches A with p[0]; 15 comparisons find the match at index 5. line if, i 0, t[i] A, j 0, p[j] A: match: j = 1. line if, i 1, t[i] B, j 1, p[j] B: match: j = 2. line if, i 2, t[i] A, j 2, p[j] A: match: j = 3. line if, i 3, t[i] B, j 3, p[j] B: match: j = 4. line if, i 4, t[i] A, j 4, p[j] A: match: j = 5. line while, i 5, t[i] A, j 5, p[j] B: mismatch: j = fail[4] = 3. line while, i 5, t[i] A, j 3, p[j] B: mismatch: j = fail[2] = 1. line while, i 5, t[i] A, j 1, p[j] B: mismatch: j = fail[0] = 0. line if, i 5, t[i] A, j 0, p[j] A: match: j = 1. line if, i 6, t[i] B, j 1, p[j] B: match: j = 2. line if, i 7, t[i] A, j 2, p[j] A: match: j = 3. line if, i 8, t[i] B, j 3, p[j] B: match: j = 4. line if, i 9, t[i] A, j 4, p[j] A: match: j = 5. line if, i 10, t[i] B, j 5, p[j] B: match: j = 6. line if, i 11, t[i] B, j 6, p[j] B: match: j = 7, found at 11 − 6 = 5.">
+<svg viewBox="0 0 751 582" role="img" style="max-width:901px" font-family="system-ui, sans-serif" aria-label="KMP searching for ABABABB in ABABAABABABB. Above the text, the pattern and its table, fail = 0 0 1 2 3 4 0. Then one row per comparison: the line of code that makes it (while or if), i, t[i], j, p[j], the pattern drawn at alignment i − j with the compared cell coloured, and what happens next. At i = 5 the while loop runs three times, j = 5, 3, 1, falling to fail[4] = 3, fail[2] = 1 and fail[0] = 0, and then the if matches A with p[0]; 15 comparisons find the match at index 5. line if, i 0, t[i] A, j 0, p[j] A: match: j = 1. line if, i 1, t[i] B, j 1, p[j] B: match: j = 2. line if, i 2, t[i] A, j 2, p[j] A: match: j = 3. line if, i 3, t[i] B, j 3, p[j] B: match: j = 4. line if, i 4, t[i] A, j 4, p[j] A: match: j = 5. line while, i 5, t[i] A, j 5, p[j] B: mismatch: j = fail[4] = 3. line while, i 5, t[i] A, j 3, p[j] B: mismatch: j = fail[2] = 1. line while, i 5, t[i] A, j 1, p[j] B: mismatch: j = fail[0] = 0. line if, i 5, t[i] A, j 0, p[j] A: match: j = 1. line if, i 6, t[i] B, j 1, p[j] B: match: j = 2. line if, i 7, t[i] A, j 2, p[j] A: match: j = 3. line if, i 8, t[i] B, j 3, p[j] B: match: j = 4. line if, i 9, t[i] A, j 4, p[j] A: match: j = 5. line if, i 10, t[i] B, j 5, p[j] B: match: j = 6. line if, i 11, t[i] B, j 6, p[j] B: match: j = 7, found at 11 − 6 = 5.">
 <text x="33.5" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="middle">line</text>
 <text x="71.2" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="middle">i</text>
 <text x="105.8" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="middle">t[i]</text>
 <text x="137.3" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="middle">j</text>
 <text x="168.8" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="middle">p[j]</text>
-<text x="205.4" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="start">p, shifted to i − j</text>
-<text x="507.4" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="start">then</text>
-<text x="217.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
-<text x="241.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
-<text x="265.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
-<text x="289.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
-<text x="313.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
-<text x="337.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
-<text x="361.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">6</text>
-<text x="385.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">7</text>
-<text x="409.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">8</text>
-<text x="433.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">9</text>
-<text x="457.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">10</text>
-<text x="481.4" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">11</text>
-<text x="195.4" y="58" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">t</text>
-<rect x="205.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="217.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="241.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="265.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="289.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="313.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="337.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="361.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="385.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="409.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="433.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="457.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="481.4" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<line x1="10" y1="71" x2="712" y2="71" stroke="#9aa3b2" stroke-width="0.8"/>
-<text x="33.5" y="93" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="93" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="93" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="93" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="93" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="205.4" y="76" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="217.4" y="93" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="241.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="265.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="289.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="313.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="337.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="76" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="93" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="92" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 1</text>
-<text x="33.5" y="121" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="121" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="121" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="121" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="121" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="205.4" y="104" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="217.4" y="121" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="104" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="241.4" y="121" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="104" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="265.4" y="121" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="104" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="289.4" y="121" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="104" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="313.4" y="121" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="104" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="337.4" y="121" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="104" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="121" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="120" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 2</text>
-<text x="33.5" y="149" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="149" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="149" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="149" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="149" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="205.4" y="132" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="217.4" y="149" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="132" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="241.4" y="149" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="132" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="265.4" y="149" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="132" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="289.4" y="149" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="132" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="313.4" y="149" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="132" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="337.4" y="149" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="132" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="149" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="148" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 3</text>
-<text x="33.5" y="177" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="177" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="177" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="177" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="177" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="205.4" y="160" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="217.4" y="177" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="160" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="241.4" y="177" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="160" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="265.4" y="177" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="160" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="289.4" y="177" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="160" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="313.4" y="177" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="160" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="337.4" y="177" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="160" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="177" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="176" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 4</text>
-<text x="33.5" y="205" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="205" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="205" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="205" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="205" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="205.4" y="188" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="217.4" y="205" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="188" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="241.4" y="205" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="188" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="265.4" y="205" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="188" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="289.4" y="205" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="188" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="313.4" y="205" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="188" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="337.4" y="205" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="188" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="205" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="204" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 5</text>
-<text x="33.5" y="233" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
-<text x="71.2" y="233" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="233" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="233" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="233" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="205.4" y="216" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="217.4" y="233" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="229.4" y="216" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="241.4" y="233" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="253.4" y="216" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="265.4" y="233" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="216" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="289.4" y="233" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="216" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="313.4" y="233" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="216" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="337.4" y="233" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="216" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="233" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="232" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[4] = 3</text>
-<text x="33.5" y="261" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
-<text x="71.2" y="261" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="261" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="261" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="261" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="253.4" y="244" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="265.4" y="261" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="277.4" y="244" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="289.4" y="261" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="301.4" y="244" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="313.4" y="261" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="244" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="337.4" y="261" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="244" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="261" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="373.4" y="244" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="385.4" y="261" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="397.4" y="244" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="409.4" y="261" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="260" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[2] = 1</text>
-<text x="33.5" y="289" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
-<text x="71.2" y="289" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="289" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="289" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="289" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="301.4" y="272" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="313.4" y="289" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="325.4" y="272" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="337.4" y="289" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="349.4" y="272" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="289" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="373.4" y="272" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="385.4" y="289" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="397.4" y="272" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="409.4" y="289" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="421.4" y="272" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="433.4" y="289" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="445.4" y="272" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="289" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="288" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[0] = 0</text>
-<text x="33.5" y="317" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="317" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="317" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="317" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="317" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="325.4" y="300" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="337.4" y="317" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="361.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="385.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="409.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="433.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="300" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="317" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="316" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 1</text>
-<text x="33.5" y="345" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="345" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">6</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="345" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="345" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="345" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="325.4" y="328" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="345" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="328" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="361.4" y="345" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="328" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="385.4" y="345" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="328" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="409.4" y="345" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="328" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="433.4" y="345" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="328" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="345" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="328" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="345" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="344" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 2</text>
-<text x="33.5" y="373" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="373" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">7</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="373" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="373" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="373" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="325.4" y="356" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="373" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="356" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="361.4" y="373" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="356" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="385.4" y="373" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="356" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="409.4" y="373" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="356" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="433.4" y="373" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="356" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="373" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="356" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="373" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="372" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 3</text>
-<text x="33.5" y="401" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="401" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">8</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="401" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="401" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="401" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="325.4" y="384" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="401" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="384" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="361.4" y="401" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="384" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="385.4" y="401" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="384" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="409.4" y="401" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="384" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="433.4" y="401" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="384" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="401" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="384" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="401" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="400" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 4</text>
-<text x="33.5" y="429" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="429" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">9</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="429" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<text x="137.3" y="429" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="429" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
-<rect x="325.4" y="412" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="429" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="412" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="361.4" y="429" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="412" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="385.4" y="429" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="412" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="409.4" y="429" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="412" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="433.4" y="429" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="412" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="457.4" y="429" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="412" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="429" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="428" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 5</text>
-<text x="33.5" y="457" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="457" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">10</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="457" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="457" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="457" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="325.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="361.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="385.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="409.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="433.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="440" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="457.4" y="457" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="440" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="481.4" y="457" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="456" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 6</text>
-<text x="33.5" y="485" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
-<text x="71.2" y="485" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">11</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="485" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<text x="137.3" y="485" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">6</text>
-<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="485" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
-<rect x="325.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="337.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="349.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="361.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="373.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="385.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="397.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="409.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="421.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="433.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
-<rect x="445.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="457.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<rect x="469.4" y="468" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="481.4" y="485" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
-<text x="507.4" y="484" font-size="11.5" font-weight="600" fill="#0a7d4d" text-anchor="start">match: j = 7, found at 11 − 6 = 5</text>
+<text x="234" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="start">p, shifted to i − j</text>
+<text x="536" y="22" font-size="11" font-weight="700" fill="#5c6270" text-anchor="start">then</text>
+<text x="246" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
+<text x="270" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
+<text x="294" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
+<text x="318" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
+<text x="342" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
+<text x="366" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
+<text x="390" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">6</text>
+<text x="224" y="38" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="end">j</text>
+<text x="224" y="58" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">p</text>
+<rect x="234" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="246" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="270" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="294" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="318" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="342" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="366" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="42" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="390" y="59" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="224" y="86" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">fail</text>
+<rect x="234" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="246" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">0</text>
+<rect x="258" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="270" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">0</text>
+<rect x="282" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="294" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">1</text>
+<rect x="306" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="318" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">2</text>
+<rect x="330" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="342" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">3</text>
+<rect x="354" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="366" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">4</text>
+<rect x="378" y="70" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="390" y="87" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">0</text>
+<text x="246" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
+<text x="270" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
+<text x="294" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
+<text x="318" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
+<text x="342" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
+<text x="366" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
+<text x="390" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">6</text>
+<text x="414" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">7</text>
+<text x="438" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">8</text>
+<text x="462" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">9</text>
+<text x="486" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">10</text>
+<text x="510" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">11</text>
+<text x="224" y="118" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="end">i</text>
+<text x="224" y="138" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">t</text>
+<rect x="234" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="246" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="270" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="294" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="318" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="342" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="366" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="390" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="414" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="438" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="462" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="486" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="122" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="510" y="139" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<line x1="10" y1="151" x2="740.6" y2="151" stroke="#9aa3b2" stroke-width="0.8"/>
+<text x="33.5" y="173" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="173" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="173" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="173" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="173" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="234" y="156" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="246" y="173" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="270" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="294" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="318" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="342" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="366" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="156" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="173" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="172" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 1</text>
+<text x="33.5" y="201" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="201" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="201" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="201" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="201" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="234" y="184" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="246" y="201" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="184" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="270" y="201" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="184" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="294" y="201" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="184" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="318" y="201" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="184" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="342" y="201" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="184" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="366" y="201" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="184" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="201" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="200" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 2</text>
+<text x="33.5" y="229" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="229" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="229" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="229" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="229" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="234" y="212" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="246" y="229" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="212" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="270" y="229" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="212" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="294" y="229" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="212" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="318" y="229" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="212" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="342" y="229" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="212" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="366" y="229" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="212" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="229" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="228" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 3</text>
+<text x="33.5" y="257" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="257" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="257" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="257" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="257" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="234" y="240" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="246" y="257" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="240" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="270" y="257" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="240" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="294" y="257" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="240" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="318" y="257" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="240" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="342" y="257" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="240" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="366" y="257" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="240" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="257" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="256" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 4</text>
+<text x="33.5" y="285" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="285" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="285" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="285" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="285" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="234" y="268" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="246" y="285" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="268" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="270" y="285" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="268" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="294" y="285" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="268" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="318" y="285" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="268" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="342" y="285" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="268" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="366" y="285" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="268" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="285" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="284" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 5</text>
+<text x="33.5" y="313" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
+<text x="71.2" y="313" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="313" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="313" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="313" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="234" y="296" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="246" y="313" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="258" y="296" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="270" y="313" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="282" y="296" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="294" y="313" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="296" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="318" y="313" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="296" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="342" y="313" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="296" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="366" y="313" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="296" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="313" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="312" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[4] = 3</text>
+<text x="33.5" y="341" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
+<text x="71.2" y="341" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="341" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="341" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="341" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="282" y="324" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="294" y="341" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="306" y="324" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="318" y="341" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="330" y="324" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="342" y="341" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="324" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="366" y="341" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="324" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="341" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="402" y="324" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="414" y="341" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="426" y="324" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="438" y="341" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="340" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[2] = 1</text>
+<text x="33.5" y="369" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">while</text>
+<text x="71.2" y="369" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="369" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="369" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="369" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="330" y="352" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="342" y="369" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="354" y="352" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="366" y="369" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="378" y="352" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="369" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="402" y="352" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="414" y="369" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="426" y="352" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="438" y="369" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="450" y="352" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="462" y="369" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="474" y="352" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="369" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="368" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">mismatch: j = fail[0] = 0</text>
+<text x="33.5" y="397" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="397" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="397" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="397" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">0</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="397" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="354" y="380" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="366" y="397" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="390" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="414" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="438" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="462" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="380" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="397" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="396" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 1</text>
+<text x="33.5" y="425" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="425" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">6</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="425" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="425" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">1</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="425" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="354" y="408" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="425" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="408" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="390" y="425" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="408" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="414" y="425" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="408" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="438" y="425" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="408" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="462" y="425" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="408" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="425" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="408" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="425" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="424" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 2</text>
+<text x="33.5" y="453" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="453" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">7</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="453" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="453" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">2</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="453" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="354" y="436" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="453" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="436" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="390" y="453" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="436" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="414" y="453" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="436" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="438" y="453" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="436" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="462" y="453" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="436" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="453" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="436" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="453" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="452" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 3</text>
+<text x="33.5" y="481" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="481" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">8</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="481" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="481" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">3</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="481" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="354" y="464" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="481" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="464" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="390" y="481" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="464" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="414" y="481" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="464" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="438" y="481" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="464" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="462" y="481" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="464" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="481" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="464" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="481" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="480" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 4</text>
+<text x="33.5" y="509" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="509" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">9</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="509" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<text x="137.3" y="509" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">4</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="509" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">A</text>
+<rect x="354" y="492" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="509" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="492" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="390" y="509" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="492" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="414" y="509" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="492" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="438" y="509" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="492" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="462" y="509" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="492" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="486" y="509" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="492" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="509" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="508" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 5</text>
+<text x="33.5" y="537" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="537" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">10</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="537" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="537" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">5</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="537" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="354" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="390" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="414" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="438" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="462" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="520" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="486" y="537" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="520" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="510" y="537" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="536" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">match: j = 6</text>
+<text x="33.5" y="565" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">if</text>
+<text x="71.2" y="565" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">11</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="105.8" y="565" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<text x="137.3" y="565" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">6</text>
+<text font-family="SF Mono, Menlo, Consolas, monospace" x="168.8" y="565" font-size="12" font-weight="600" fill="#1a1c22" text-anchor="middle">B</text>
+<rect x="354" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="366" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="378" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="390" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="402" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="414" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="426" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="438" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="450" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="462" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="474" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="486" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="498" y="548" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="510" y="565" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="536" y="564" font-size="11.5" font-weight="600" fill="#0a7d4d" text-anchor="start">match: j = 7, found at 11 − 6 = 5</text>
 </svg>
 <!-- /gen:str kmp-trace-search -->
         </figure>
