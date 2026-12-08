@@ -146,7 +146,7 @@
         <strong>Contents</strong>
         <ol>
           <li><a href="#insight">The insight</a></li>
-          <li><a href="#fail">Computing the failure function</a></li>
+          <li><a href="#fail">Computing the LPS table (the failure function)</a></li>
           <li><a href="#search">The search</a></li>
           <li><a href="#cost">Cost, the DFA view, and the demo</a></li>
           <li><a href="#ex">Exercises (with solutions)</a></li>
@@ -155,8 +155,225 @@
 
       <!-- ============================================================ -->
       <h2 id="insight">1. The insight</h2>
+      <p>
+        Brute force, after a mismatch, slides the pattern by one and re-reads
+        text it has already seen. But the matched text is not unknown: it
+        <em>is</em> the pattern&rsquo;s prefix \(P[0..j-1]\). The insight is
+        what to remember about it, built up in three steps on one search:
+        <code>ABCAABD</code> in <code>ABCAABCAABD</code>, where alignment 0
+        matches <code>ABCAAB</code> and then fails at \(t[6]\).
+      </p>
       <div class="ex">
-        <span class="tag">Example (the key insight)</span>
+        <span class="tag">Step 1 (jump to the next \(P[0]\))</span>
+        A match can only start on \(P[0] = \texttt{A}\). Alignments 1 and 2
+        start on <code>B</code> and <code>C</code>, so they can be skipped
+        without a comparison; jump to the next <code>A</code> of the matched
+        text, alignment 3.
+        <figure class="wide">
+<!-- gen:str kmp-idea-first -->
+<svg viewBox="0 0 598 182" role="img" style="max-width:718px" font-family="system-ui, sans-serif" aria-label="Idea 1, searching for ABCAABD in ABCAABCAABD: alignment 0 matches ABCAAB and fails at t[6]. The matched text is known; a match can only start on an A, so alignments 1 and 2 (starting on B and C) are skipped, and the search jumps to the next A, alignment 3, where p[1] = B fails against A. text: ABCAABCAABD. align 0: ABCAABD (ABCAAB matched, then C ≠ D at t[6]). align 1: ABCAABD starting under column 1 (starts on B, not A: skip). align 2: ABCAABD starting under column 2 (starts on C, not A: skip). align 3: ABCAABD starting under column 3 (the next A: jump here; then p[1] = B ≠ A).">
+<text x="75.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
+<text x="99.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
+<text x="123.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
+<text x="147.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
+<text x="171.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
+<text x="195.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
+<text x="219.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">6</text>
+<text x="243.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">7</text>
+<text x="267.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">8</text>
+<text x="291.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">9</text>
+<text x="315.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">10</text>
+<text x="53.4" y="40" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">text</text>
+<rect x="63.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="75.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="87.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="99.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="111.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="123.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="135.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="147.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="171.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="195.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="207.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="219.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="231.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="243.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="255.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="267.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="279.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="291.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="303.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="315.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="53.4" y="74" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">align 0</text>
+<rect x="63.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="75.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="87.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="99.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="111.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="123.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="135.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="147.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="171.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="195.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="207.4" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="219.4" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="74" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">ABCAAB matched, then C ≠ D at t[6]</text>
+<text x="53.4" y="104" font-size="11.5" font-weight="600" fill="#5c6270" text-anchor="end">align 1</text>
+<rect x="87.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="99.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="111.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="123.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="135.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="147.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="159.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="171.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="195.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="207.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="219.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="231.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="243.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="104" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">starts on B, not A: skip</text>
+<text x="53.4" y="134" font-size="11.5" font-weight="600" fill="#5c6270" text-anchor="end">align 2</text>
+<rect x="111.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="123.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="135.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="147.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="159.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="171.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="183.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="195.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="207.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="219.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="231.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="243.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="255.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="267.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="134" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">starts on C, not A: skip</text>
+<text x="53.4" y="164" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">align 3</text>
+<rect x="135.4" y="148" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="147.4" y="165" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="148" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="171.4" y="165" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="183.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="195.4" y="165" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="207.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="219.4" y="165" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="231.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="243.4" y="165" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="255.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="267.4" y="165" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="279.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="291.4" y="165" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="164" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">the next A: jump here; then p[1] = B ≠ A</text>
+</svg>
+<!-- /gen:str kmp-idea-first -->
+        </figure>
+        One remembered character is not enough: alignment 3 fails on its
+        second character, <code>A</code> where \(P[1] = \texttt{B}\).
+      </div>
+      <div class="ex">
+        <span class="tag">Step 2 (remember longer prefixes)</span>
+        Remember where <code>AB</code> \(= P[0..1]\) occurs, not just
+        <code>A</code>. Alignment 3 holds <code>AA</code> and is skipped too.
+        At alignment 4, <code>AB</code> is already matched, so the comparison
+        resumes at \(P[2]\) under \(t[6]\), the very character that failed:
+        the text is never re-read.
+        <figure class="wide">
+<!-- gen:str kmp-idea-longer -->
+<svg viewBox="0 0 629 212" role="img" style="max-width:755px" font-family="system-ui, sans-serif" aria-label="Idea 2, the same search: remembering where AB = p[0..1] occurs skips alignment 3 too (it holds AA). At alignment 4, AB is already matched, so the comparison resumes at p[2] under t[6], the character that failed; the text is never re-read. text: ABCAABCAABD. align 0: ABCAABD (ABCAAB matched, then C ≠ D at t[6]). align 1: ABCAABD starting under column 1 (no A: skip). align 2: ABCAABD starting under column 2 (no A: skip). align 3: ABCAABD starting under column 3 (AA, not AB: skip). align 4: ABCAABD starting under column 4 (AB already matched: resume at p[2] under t[6]).">
+<text x="75.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
+<text x="99.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
+<text x="123.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
+<text x="147.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
+<text x="171.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
+<text x="195.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
+<text x="219.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">6</text>
+<text x="243.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">7</text>
+<text x="267.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">8</text>
+<text x="291.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">9</text>
+<text x="315.4" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">10</text>
+<text x="53.4" y="40" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">text</text>
+<rect x="63.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="75.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="87.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="99.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="111.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="123.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="135.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="147.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="171.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="195.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="207.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="219.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="231.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="243.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="255.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="267.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="279.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="291.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="303.4" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="315.4" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="53.4" y="74" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">align 0</text>
+<rect x="63.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="75.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="87.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="99.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="111.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="123.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="135.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="147.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="171.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="195.4" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="207.4" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="219.4" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="74" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">ABCAAB matched, then C ≠ D at t[6]</text>
+<text x="53.4" y="104" font-size="11.5" font-weight="600" fill="#5c6270" text-anchor="end">align 1</text>
+<rect x="87.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="99.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="111.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="123.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="135.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="147.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="159.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="171.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="195.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="207.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="219.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="231.4" y="88" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="243.4" y="105" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="104" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">no A: skip</text>
+<text x="53.4" y="134" font-size="11.5" font-weight="600" fill="#5c6270" text-anchor="end">align 2</text>
+<rect x="111.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="123.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="135.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="147.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="159.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="171.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="183.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="195.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="207.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="219.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="231.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="243.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="255.4" y="118" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="267.4" y="135" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="134" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">no A: skip</text>
+<text x="53.4" y="164" font-size="11.5" font-weight="600" fill="#5c6270" text-anchor="end">align 3</text>
+<rect x="135.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="147.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="159.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="171.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="183.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="195.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="207.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="219.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="231.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="243.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="255.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="267.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="279.4" y="148" width="24" height="24" fill="#fff" stroke="#9aa3b5" stroke-width="1.1" stroke-dasharray="4 3"/><text x="291.4" y="165" font-size="13.5" font-weight="600" fill="#9aa3b5" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="164" font-size="11.5" font-weight="400" fill="#5c6270" text-anchor="start">AA, not AB: skip</text>
+<text x="53.4" y="194" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">align 4</text>
+<rect x="159.4" y="178" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="171.4" y="195" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="183.4" y="178" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.3" stroke-dasharray="4 3"/><text x="195.4" y="195" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="207.4" y="178" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="219.4" y="195" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="231.4" y="178" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="243.4" y="195" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="255.4" y="178" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="267.4" y="195" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="279.4" y="178" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="291.4" y="195" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="303.4" y="178" width="24" height="24" fill="#fff" stroke="#9aa3b2" stroke-width="1.1"/><text x="315.4" y="195" font-size="13.5" font-weight="600" fill="#5c6270" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">D</text>
+<text x="339.4" y="194" font-size="11.5" font-weight="600" fill="#0a7d4d" text-anchor="start">AB already matched: resume at p[2] under t[6]</text>
+</svg>
+<!-- /gen:str kmp-idea-longer -->
+        </figure>
+      </div>
+      <div class="ex">
+        <span class="tag">Step 3 (a prefix that is also a suffix)</span>
+        The next alignment worth trying puts a <em>prefix</em> of the pattern
+        under a <em>suffix</em> of the matched text \(P[0..j-1]\), and the
+        longest such overlap skips the least. Slide the pattern under the
+        matched <code>ABCAAB</code>, longest overlap first: lengths 5, 4 and 3
+        disagree somewhere, length 2 (<code>AB</code>) agrees. So resume with
+        \(j = 2\).
+        <figure class="wide">
+<!-- gen:str kmp-idea-border -->
+<svg viewBox="0 0 465 182" role="img" style="max-width:558px" font-family="system-ui, sans-serif" aria-label="The insight: slide the pattern under the matched text ABCAAB and look for the longest prefix of the pattern that is also a suffix of the match. Lengths 5, 4 and 3 differ somewhere; length 2, AB, matches: LPS[5] = 2 (also called fail[5]), and it depends only on the pattern. matched: ABCAAB. length 5: ABCAA starting under column 1 (ABCAA ≠ BCAAB). length 4: ABCA starting under column 2 (ABCA ≠ CAAB). length 3: ABC starting under column 3 (ABC ≠ AAB). length 2: AB starting under column 4 (AB: a prefix and a suffix: LPS[5] = 2).">
+<text x="81.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">0</text>
+<text x="105.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">1</text>
+<text x="129.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">2</text>
+<text x="153.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">3</text>
+<text x="177.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">4</text>
+<text x="201.6" y="20" font-size="9.5" font-weight="400" fill="#5c6270" text-anchor="middle">5</text>
+<text x="59.6" y="40" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">matched</text>
+<rect x="69.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="81.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="93.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="105.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="117.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="129.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="141.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="153.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="165.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="177.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="189.6" y="24" width="24" height="24" fill="#fff" stroke="#2a2d36" stroke-width="1.2"/><text x="201.6" y="41" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="59.6" y="74" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">length 5</text>
+<rect x="93.6" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="105.6" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="117.6" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="129.6" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="141.6" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="153.6" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="165.6" y="58" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="177.6" y="75" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="189.6" y="58" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="201.6" y="75" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<text x="225.6" y="74" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">ABCAA ≠ BCAAB</text>
+<text x="59.6" y="104" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">length 4</text>
+<rect x="117.6" y="88" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="129.6" y="105" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="141.6" y="88" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="153.6" y="105" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="165.6" y="88" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="177.6" y="105" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<rect x="189.6" y="88" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="201.6" y="105" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<text x="225.6" y="104" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">ABCA ≠ CAAB</text>
+<text x="59.6" y="134" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">length 3</text>
+<rect x="141.6" y="118" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="153.6" y="135" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="165.6" y="118" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="177.6" y="135" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<rect x="189.6" y="118" width="24" height="24" fill="#fde7bf" stroke="#c98a1a" stroke-width="1.8"/><text x="201.6" y="135" font-size="13.5" font-weight="600" fill="#1a1c22" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">C</text>
+<text x="225.6" y="134" font-size="11.5" font-weight="600" fill="#c98a1a" text-anchor="start">ABC ≠ AAB</text>
+<text x="59.6" y="164" font-size="11.5" font-weight="600" fill="#2a2d36" text-anchor="end">length 2</text>
+<rect x="165.6" y="148" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="177.6" y="165" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">A</text>
+<rect x="189.6" y="148" width="24" height="24" fill="#eaf6ef" stroke="#0a7d4d" stroke-width="1.8"/><text x="201.6" y="165" font-size="13.5" font-weight="600" fill="#0a7d4d" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace">B</text>
+<text x="225.6" y="164" font-size="11.5" font-weight="600" fill="#0a7d4d" text-anchor="start">AB: a prefix and a suffix: LPS[5] = 2</text>
+</svg>
+<!-- /gen:str kmp-idea-border -->
+        </figure>
+        The overlap depends only on the pattern, so it can be computed once,
+        for every \(j\), before the text is read: &sect;2 names it a border
+        and tabulates its length as \(\mathit{LPS}[j]\).
+      </div>
+      <div class="ex">
+        <span class="tag">Example (the insight once more)</span>
         <figure class="wide">
 <!-- gen:str kmp-insight -->
 <svg viewBox="0 0 613 122" role="img" style="max-width:736px" font-family="system-ui, sans-serif" aria-label="The KMP insight: ABABC matches ABAB against ABABABC… and fails at pattern[4]; AB is both a prefix of the pattern and a suffix of the matched ABAB, so the pattern slides by two and comparison resumes at pattern[2] without moving the text pointer. text: ABABABC. align 0: ABABC (matched ABAB, then mismatch at P[4]). align 2: ABABC starting under column 2 (AB re-aligned under the text's last AB; resume at P[2]).">
@@ -206,36 +423,41 @@
       </div>
 
       <!-- ============================================================ -->
-      <h2 id="fail">2. Computing the failure function</h2>
+      <h2 id="fail">2. Computing the LPS table (the failure function)</h2>
       <p>
         KMP works in two passes: the first reads only the pattern and fills
-        the table \(\mathit{fail}\); the second, the search of &sect;3, scans
-        the text with it.
+        the LPS table, \(\mathit{fail}\) in the code; the second, the search
+        of &sect;3, scans the text with it.
       </p>
-      <div class="def">
-        <span class="tag">Definition (failure function)</span>
-        For a pattern \(P\) of length \(m\), the <strong>failure
-        function</strong> is the array
-        \[
-          \mathit{fail}[j] = \text{length of the longest }\textit{proper}\text{
-          prefix of } P[0..j] \text{ that is also a suffix of } P[0..j],
-        \]
-        for \(j = 0, \dots, m-1\), where \(P[0..j]\) means the first \(j+1\)
-        characters (inclusive). &ldquo;Proper&rdquo; excludes the whole string,
-        so \(\mathit{fail}[0] = 0\) always. Reading: <em>if my partial match
-        ends at \(P[j]\) and then breaks, \(\mathit{fail}[j]\) matched
-        characters survive.</em> After matching \(j\) characters, a mismatch
-        sends the pattern pointer to \(j = \mathit{fail}[j-1]\), and the
-        text pointer stays put.
-      </div>
       <div class="def" id="border">
         <span class="tag">Definition (border)</span>
-        A <strong>border</strong> of a string is a <em>proper</em> prefix that
-        is also a suffix. In this vocabulary the failure function reads:
-        \(\mathit{fail}[j]\) is the length of the <em>longest border</em> of
-        \(P[0..j]\). One string can have several borders (<code>ABABA</code> has three: <code>ABA</code>, <code>A</code>, and the
-        empty string), and both correctness arguments below come down to
-        enumerating <em>all</em> of them.
+        A <strong>border</strong> of a string is a <em>proper</em> prefix
+        (shorter than the string) that is also a suffix. One string can have
+        several borders: <code>ABABA</code> has three, <code>ABA</code>,
+        <code>A</code> and the empty string, and <code>ABCAAB</code>, the match
+        of &sect;1, has two, <code>AB</code> and the empty string. Both
+        correctness arguments below come down to enumerating <em>all</em> of
+        them.
+      </div>
+      <div class="def">
+        <span class="tag">Definition (LPS: longest proper prefix that is also a suffix)</span>
+        For a pattern \(P\) of length \(m\), the <strong>LPS table</strong> is
+        the array
+        \[
+          \mathit{LPS}[k] = \text{length of the longest }\textit{proper}\text{
+          prefix of } P[0..k] \text{ that is also a suffix of } P[0..k],
+        \]
+        that is, the length of the longest border of \(P[0..k]\), for
+        \(k = 0, \dots, m-1\), where \(P[0..k]\) means the first \(k+1\)
+        characters (inclusive). &ldquo;Proper&rdquo; excludes the whole string,
+        so \(\mathit{LPS}[0] = 0\) always. It is also called the
+        <strong>failure function</strong>, \(\mathit{fail}[k]\); the code in
+        this chapter, Homework 10 and the quizzes use that name, and so does
+        the rest of this chapter. Reading: <em>if my partial match ends at
+        \(P[j]\) and then breaks, \(\mathit{fail}[j]\) matched characters
+        survive.</em> After matching \(j\) characters, a mismatch sends the
+        pattern pointer to \(j = \mathit{fail}[j-1]\), and the text pointer
+        stays put.
       </div>
       <div class="ex">
         <span class="tag">Example (failure function, worked)</span>

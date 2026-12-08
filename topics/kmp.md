@@ -1,10 +1,10 @@
 <!--
   TOPIC · Knuth-Morris-Pratt.
-  Teaches: the insight (after a partial match, the pattern itself says where to resume); borders and fail[j] (0-based, inclusive: AABAA gives 0 1 0 1 2); building fail[] by matching the pattern against itself, in C++, unrolled one comparison per row (ABABABB: the while loop runs twice), a practice, the demo; then the search: why skipping is safe; the search in C++ (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; the search unrolled (ABABABB in ABABAABABABB: the while loop runs three times); counting comparisons (one per fall-back plus one per text character, at most 2n); every match with j = fail[m-1]; the cost.
+  Teaches: the insight, built up on ABCAABD in ABCAABCAABD (jump to the next p[0]; remember longer prefixes; the longest prefix that is also a suffix of the match); borders (a slide of their own); the LPS table, longest proper prefix that is also a suffix, LPS[k] the length of the longest border of p[0..k], also called fail[k] (0-based, inclusive: AABAA gives 0 1 0 1 2); building fail[] by matching the pattern against itself, in C++, unrolled one comparison per row (ABABABB: the while loop runs twice), a practice, the demo; then the search: why skipping is safe; the search in C++ (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; the search unrolled (ABABABB in ABABAABABABB: the while loop runs three times); counting comparisons (one per fall-back plus one per text character, at most 2n); every match with j = fail[m-1]; the cost.
   Needs:   substring search.
-  Demos:   kmp-fail (slide spec kmp-fail-lecture in topics/demos.js), string-search (registry slug); figures str-kmp-insight, str-kmp-borders, str-kmp-rescue, str-kmp-trace-search, str-kmp-trace-build (tools/gen-string-figures.mjs)
+  Demos:   kmp-fail (slide spec kmp-fail-lecture in topics/demos.js), string-search (registry slug); figures str-kmp-idea-first, str-kmp-idea-longer, str-kmp-idea-border, str-kmp-borders, str-kmp-rescue, str-kmp-trace-search, str-kmp-trace-build (tools/gen-string-figures.mjs)
   Program: code/kmp/kmp.cpp
-  Budget:  ~30 min, 16 slides (the two unrolled slides added 2026-12-07).
+  Budget:  ~36 min, 19 slides (the two unrolled slides, the three-step insight and separate border and LPS slides added 2026-12-07).
   Ported from Summer 2026 L16-strings-tries.md, part 4; the failure-function form of the AU26 chapter and Homework 10, not Sedgewick's DFA.
 -->
 
@@ -16,31 +16,79 @@
 
 --
 
-## The insight
+## Idea 1: jump to the next $p[0]$
 
-<div><img src="../../topics/figures/strings/str-kmp-insight.svg" style="height:150px" alt="
-   ABABC against ABABABC: ABAB matches, then P[4] = C fails against A
-   AB is a prefix of the pattern and a suffix of the matched ABAB:
-   slide the pattern by two and resume at P[2], the text pointer unmoved"></div>
+<div><img src="../../topics/figures/strings/str-kmp-idea-first.svg" style="height:190px" alt="
+   ABCAABD in ABCAABCAABD: alignment 0 matches ABCAAB, then C is not D at t[6]
+   alignments 1 and 2 start on B and C, not A: skip them
+   alignment 3, the next A: then p[1] = B against A fails"></div>
 
-After matching `ABAB`, the text's last two characters are `AB`, which is also how the pattern **starts**. Resume with 2 characters already matched.
+After the mismatch the matched text is **known**: $t[0..5] = p[0..5]$ = `ABCAAB`. A match can only start on $p[0]$ = `A`:
+
+- alignments 1 and 2 start on `B` and `C`: skip them
+- jump to the next `A`, alignment 3
 
 --
 
-## Borders and fail[ ]
+## Idea 2: longer prefixes
 
-A **border** of a string is a proper prefix that is also a suffix: `ABAB` has borders `AB` and the empty string.
+<div><img src="../../topics/figures/strings/str-kmp-idea-longer.svg" style="height:200px" alt="
+   the same search: remember where AB = p[0..1] occurs, not just A
+   alignments 1 and 2: no A; alignment 3: AA, not AB: skip all three
+   alignment 4: AB already matched; resume at p[2] under t[6], C = C"></div>
 
-<div class="def"><span class="tag">Definition (fail[ ])</span>
+Remember where `AB` = $p[0..1]$ occurs, not just `A`:
 
-$$fail[j] = \text{the length of the longest border of } p[0..j]$$
+- alignment 3 holds `AA`: skip it too
+- at alignment 4, `AB` is already matched: resume at $p[2]$, under $t[6]$
+
+--
+
+## A prefix that is also a suffix
+
+<div><img src="../../topics/figures/strings/str-kmp-idea-border.svg" style="height:200px" alt="
+   slide p under the matched ABCAAB, longest overlap first:
+   length 5: ABCAA vs BCAAB, no; length 4: ABCA vs CAAB, no; length 3: ABC vs AAB, no
+   length 2: AB = AB: a prefix of p and a suffix of the match"></div>
+
+The next alignment worth trying puts a **prefix** of $p$ under a **suffix** of the matched $p[0..j-1]$. The **longest** one skips the least: here `AB`, so resume with $j = 2$. It depends only on $p$: compute it once, for every $j$.
+
+--
+
+## Borders
+
+<div class="def"><span class="tag">Definition (border)</span>
+
+A **border** of a string $s$ is a **proper** prefix of $s$ (shorter than $s$) that is also a suffix of $s$.
 
 </div>
 
-| $j$ | 0 | 1 | 2 | 3 | 4 |
+| $s$ | its borders, longest first |
+| --- | --- |
+| `ABAB` | `AB`, the empty string |
+| `AABAA` | `AA`, `A`, the empty string |
+| `ABCAAB` | `AB`, the empty string |
+
+Every string has the empty border; `ABCAAB` is the match of the previous slides.
+
+--
+
+## The LPS table
+
+<div class="def"><span class="tag">Definition (LPS: longest proper prefix that is also a suffix)</span>
+
+$$LPS[k] = \text{the length of the longest border of } p[0..k]$$
+
+its longest proper prefix that is also a suffix.
+
+</div>
+
+Also called $fail[k]$, the **failure function**: the code, Homework 10 and the quizzes use that name.
+
+| $k$ | 0 | 1 | 2 | 3 | 4 |
 | --- | --: | --: | --: | --: | --: |
-| $p[j]$ | A | A | B | A | A |
-| $fail[j]$ | 0 | 1 | 0 | 1 | 2 |
+| $p[k]$ | A | A | B | A | A |
+| $LPS[k]$ | 0 | 1 | 0 | 1 | 2 |
 
 --
 
