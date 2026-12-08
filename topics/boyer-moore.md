@@ -1,10 +1,10 @@
 <!--
   TOPIC · Boyer-Moore with the bad-character rule.
-  Teaches: compare right to left; the bad-character table right[c] in C++; the shift j - right[c] and its three cases, the clamp at 1; the search in C++; a worked search (EXAMPLE in HERE IS A SIMPLE EXAMPLE, 15 comparisons against brute force's 27); a practice; the demo; the cost (about n/m on typical text, Theta(nm) worst case); the substring-search family compared.
+  Teaches: compare right to left; the bad-character table right[c] in C++; the shift j - right[c] and its three cases, the clamp at 1; the search in C++; a worked search, then unrolled one comparison per row (EXAMPLE in HERE IS A SIMPLE EXAMPLE, 15 comparisons against brute force's 27); a practice; the demo; the cost (about n/m on typical text, Theta(nm) worst case); the substring-search family compared.
   Needs:   substring search, KMP (for the comparison).
-  Demos:   string-search (registry slug); figure str-bm-clamp (tools/gen-string-figures.mjs)
+  Demos:   string-search (registry slug); figures str-bm-clamp, str-bm-trace-example (tools/gen-string-figures.mjs)
   Program: code/boyer-moore/bm.cpp
-  Budget:  ~14 min, 9 slides.
+  Budget:  ~16 min, 10 slides (the unrolled slide added 2026-12-07).
   Ported from Summer 2026 L16-strings-tries.md, part 4; bad-character rule only, as the AU26 chapter and Homework 10.
 -->
 
@@ -91,6 +91,20 @@ int bmSearch(const string& t, const string& p) {
 | 17 | 7 | match | | | |
 
 15 comparisons; brute force needs 27.
+
+--
+
+## Boyer-Moore, unrolled
+
+<div><img src="../../topics/figures/strings/str-bm-trace-example.svg" style="height:420px" alt="
+   EXAMPLE in HERE IS A SIMPLE EXAMPLE, one row per comparison (i, j, t[i+j], p[j], right[c], shift):
+   0 6 S E: -1, shift 7
+   7 6 P E: 4, shift 2
+   9 6..3: E L P M match; 9 2 I A: -1, shift 3
+   12 6 X E: 1, shift 5
+   17 6..0: E L P M A X E match: found"></div>
+
+Dashed cells: matched earlier in this alignment.
 
 --
 

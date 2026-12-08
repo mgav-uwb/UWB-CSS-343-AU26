@@ -1,10 +1,10 @@
 <!--
   TOPIC · Knuth-Morris-Pratt.
-  Teaches: the insight (after a partial match, the pattern itself says where to resume); borders and fail[j] (0-based, inclusive: AABAA gives 0 1 0 1 2); why skipping is safe; the search in C++ (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; counting comparisons (one per fall-back plus one per text character, at most 2n); building fail[] by matching the pattern against itself, in C++; a practice; the demo; every match with j = fail[m-1]; the cost.
+  Teaches: the insight (after a partial match, the pattern itself says where to resume); borders and fail[j] (0-based, inclusive: AABAA gives 0 1 0 1 2); why skipping is safe; the search in C++, and both loops unrolled one comparison per row (AABAAB in AABAAABAAB, the build of AABAAB); (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; counting comparisons (one per fall-back plus one per text character, at most 2n); building fail[] by matching the pattern against itself, in C++; a practice; the demo; every match with j = fail[m-1]; the cost.
   Needs:   substring search.
-  Demos:   kmp-fail (slide spec kmp-fail-lecture in topics/demos.js), string-search (registry slug); figures str-kmp-insight, str-kmp-borders, str-kmp-rescue (tools/gen-string-figures.mjs)
+  Demos:   kmp-fail (slide spec kmp-fail-lecture in topics/demos.js), string-search (registry slug); figures str-kmp-insight, str-kmp-borders, str-kmp-rescue, str-kmp-trace-search, str-kmp-trace-build (tools/gen-string-figures.mjs)
   Program: code/kmp/kmp.cpp
-  Budget:  ~26 min, 14 slides.
+  Budget:  ~30 min, 16 slides (the two unrolled slides added 2026-12-07).
   Ported from Summer 2026 L16-strings-tries.md, part 4; the failure-function form of the AU26 chapter and Homework 10, not Sedgewick's DFA.
 -->
 
@@ -83,6 +83,20 @@ $fail$ of `AABAAB` is `0 1 0 1 2 3`. At `text[5]`: $j = 5 \to 2 \to 1$, then a m
 
 --
 
+## The search, unrolled
+
+<div><img src="../../topics/figures/strings/str-kmp-trace-search.svg" style="height:400px" alt="
+   AABAAB (fail 0 1 0 1 2 3) in AABAAABAAB, one row per comparison (i, t[i], j, p[j], then):
+   i = 0 to 4: A A B A A match, j = 1 to 5
+   i = 5: A against p[5] = B, mismatch: j = fail[4] = 2
+   i = 5: A against p[2] = B, mismatch: j = fail[1] = 1
+   i = 5: A against p[1] = A, match: j = 2
+   i = 6 to 9: B A A B match, j = 6: found at 9 - 5 = 4"></div>
+
+Dashed cells: the border, known to match.
+
+--
+
 ## Counting comparisons
 
 Each text character costs **one comparison per fall-back, plus one**.
@@ -114,6 +128,20 @@ vector<int> failureFn(const string& p) {
 ```
 
 The same loop as the search, with $p$ as the text. $\Theta(m)$.
+
+--
+
+## Building fail[ ], unrolled
+
+<div><img src="../../topics/figures/strings/str-kmp-trace-build.svg" style="height:340px" alt="
+   fail of AABAAB, one row per comparison (j, p[j], k, p[k], then):
+   j = 1: A vs p[0] = A, match: k = 1, fail[1] = 1
+   j = 2: B vs p[1] = A, mismatch: k = fail[0] = 0
+   j = 2: B vs p[0] = A, mismatch at k = 0: fail[2] = 0
+   j = 3, 4, 5: A, A, B match p[0], p[1], p[2]: fail = 1, 2, 3
+   fail = 0 1 0 1 2 3"></div>
+
+The pattern against itself: the copy is shifted to $j - k$, so $p[k]$ sits under $p[j]$.
 
 --
 
