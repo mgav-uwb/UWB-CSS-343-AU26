@@ -1,6 +1,6 @@
 <!--
   TOPIC · Knuth-Morris-Pratt.
-  Teaches: the insight (after a partial match, the pattern itself says where to resume); borders and fail[j] (0-based, inclusive: AABAA gives 0 1 0 1 2); why skipping is safe; the search in C++, and both loops unrolled one comparison per row (AABAAB in AABAAABAAB, the build of AABAAB); (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; counting comparisons (one per fall-back plus one per text character, at most 2n); building fail[] by matching the pattern against itself, in C++; a practice; the demo; every match with j = fail[m-1]; the cost.
+  Teaches: the insight (after a partial match, the pattern itself says where to resume); borders and fail[j] (0-based, inclusive: AABAA gives 0 1 0 1 2); building fail[] by matching the pattern against itself, in C++, unrolled one comparison per row (ABABABB: the while loop runs twice), a practice, the demo; then the search: why skipping is safe; the search in C++ (j = fail[j-1] on a mismatch); a worked search where a shorter border rescues; the search unrolled (ABABABB in ABABAABABABB: the while loop runs three times); counting comparisons (one per fall-back plus one per text character, at most 2n); every match with j = fail[m-1]; the cost.
   Needs:   substring search.
   Demos:   kmp-fail (slide spec kmp-fail-lecture in topics/demos.js), string-search (registry slug); figures str-kmp-insight, str-kmp-borders, str-kmp-rescue, str-kmp-trace-search, str-kmp-trace-build (tools/gen-string-figures.mjs)
   Program: code/kmp/kmp.cpp
@@ -41,6 +41,75 @@ $$fail[j] = \text{the length of the longest border of } p[0..j]$$
 | --- | --: | --: | --: | --: | --: |
 | $p[j]$ | A | A | B | A | A |
 | $fail[j]$ | 0 | 1 | 0 | 1 | 2 |
+
+--
+
+## Building fail[ ]
+
+Match the pattern **against itself**: $k$ is the current border length.
+
+```cpp
+vector<int> failureFn(const string& p) {
+    int m = p.size();
+    vector<int> fail(m, 0);
+    int k = 0;                             // the current border's length
+    for (int j = 1; j < m; j++) {
+        while (k > 0 && p[j] != p[k]) k = fail[k - 1];  // a shorter border
+        if (p[j] == p[k]) k++;             // extend the border
+        fail[j] = k;
+    }
+    return fail;
+}
+```
+
+The search will run the same loop, with $t$ in place of $p$. $\Theta(m)$.
+
+--
+
+## Building fail[ ], unrolled
+
+<div><img src="../../topics/figures/strings/str-kmp-trace-build.svg" style="height:330px" alt="
+   fail of ABABABB, one row per comparison (line, j, p[j], k, p[k], then):
+   if    j = 1: B vs p[0] = A, mismatch at k = 0: fail[1] = 0
+   if    j = 2 to 5: A B A B match p[0] to p[3]: fail = 1 2 3 4
+   while j = 6: B vs p[4] = A, mismatch: k = fail[3] = 2
+   while j = 6: B vs p[2] = A, mismatch: k = fail[1] = 0
+   if    j = 6: B vs p[0] = A, mismatch at k = 0: fail[6] = 0
+   fail = 0 0 1 2 3 4 0"></div>
+
+The pattern against itself: the copy is shifted to $j - k$, so $p[k]$ sits under $p[j]$.
+
+--
+
+## Worksheet: fail[ ]
+
+Build $fail$ for `ABAABA`. Where does $k$ fall back?
+
+<details class="answer"><summary>Answer:</summary>
+
+| $j$ | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --: | --: | --: | --: | --: | --: |
+| $p[j]$ | A | B | A | A | B | A |
+| $fail[j]$ | 0 | 0 | 1 | 1 | 2 | 3 |
+
+At $j = 3$: $k = 1$ and $p[3] = $ A $\ne p[1] = $ B, so $k = fail[0] = 0$; then $p[3] = p[0]$ gives $k = 1$.
+
+</details>
+
+--
+
+## Demo: building fail[ ]
+
+<div class="algo-viz" data-algo="kmp-fail-lecture" data-config='{"width":900}'>
+<pre class="viz-fallback">
+   fail[] of ABAABA, built by matching the pattern against itself:
+   j = 1: B vs A, k = 0 · j = 2: A = A, k = 1 · j = 3: A vs B, k = fail[0] = 0, then A = A, k = 1
+   j = 4: B = B, k = 2 · j = 5: A = A, k = 3          fail = 0 0 1 1 2 3
+[ interactive demo: open this deck on the course site ]
+</pre>
+</div>
+
+<small>Step through `ABAABA`, then the preset `AABAAABAAAABAAAB`, whose fall-backs chain.</small>
 
 --
 
@@ -85,15 +154,14 @@ $fail$ of `AABAAB` is `0 1 0 1 2 3`. At `text[5]`: $j = 5 \to 2 \to 1$, then a m
 
 ## The search, unrolled
 
-<div><img src="../../topics/figures/strings/str-kmp-trace-search.svg" style="height:400px" alt="
-   AABAAB (fail 0 1 0 1 2 3) in AABAAABAAB, one row per comparison (i, t[i], j, p[j], then):
-   i = 0 to 4: A A B A A match, j = 1 to 5
-   i = 5: A against p[5] = B, mismatch: j = fail[4] = 2
-   i = 5: A against p[2] = B, mismatch: j = fail[1] = 1
-   i = 5: A against p[1] = A, match: j = 2
-   i = 6 to 9: B A A B match, j = 6: found at 9 - 5 = 4"></div>
-
-Dashed cells: the border, known to match.
+<div><img src="../../topics/figures/strings/str-kmp-trace-search.svg" style="height:470px" alt="
+   ABABABB (fail 0 0 1 2 3 4 0) in ABABAABABABB, one row per comparison (line, i, t[i], j, p[j], then):
+   if    i = 0 to 4: A B A B A match, j = 1 to 5
+   while i = 5: A vs p[5] = B, mismatch: j = fail[4] = 3
+   while i = 5: A vs p[3] = B, mismatch: j = fail[2] = 1
+   while i = 5: A vs p[1] = B, mismatch: j = fail[0] = 0
+   if    i = 5: A vs p[0] = A, match: j = 1
+   if    i = 6 to 11: B A B A B B match, j = 7: found at 11 - 6 = 5"></div>
 
 --
 
@@ -106,74 +174,6 @@ Each text character costs **one comparison per fall-back, plus one**.
 - at most $2n$ comparisons for the scan: $\Theta(n)$
 
 `ABABC` in `ABABABCABABABCAB`, to the first match: **8** (brute force: 11).
-
---
-
-## Building fail[ ]
-
-Match the pattern **against itself**: $k$ is the current border length.
-
-```cpp
-vector<int> failureFn(const string& p) {
-    int m = p.size();
-    vector<int> fail(m, 0);
-    int k = 0;                             // the current border's length
-    for (int j = 1; j < m; j++) {
-        while (k > 0 && p[j] != p[k]) k = fail[k - 1];  // a shorter border
-        if (p[j] == p[k]) k++;             // extend the border
-        fail[j] = k;
-    }
-    return fail;
-}
-```
-
-The same loop as the search, with $p$ as the text. $\Theta(m)$.
-
---
-
-## Building fail[ ], unrolled
-
-<div><img src="../../topics/figures/strings/str-kmp-trace-build.svg" style="height:340px" alt="
-   fail of AABAAB, one row per comparison (j, p[j], k, p[k], then):
-   j = 1: A vs p[0] = A, match: k = 1, fail[1] = 1
-   j = 2: B vs p[1] = A, mismatch: k = fail[0] = 0
-   j = 2: B vs p[0] = A, mismatch at k = 0: fail[2] = 0
-   j = 3, 4, 5: A, A, B match p[0], p[1], p[2]: fail = 1, 2, 3
-   fail = 0 1 0 1 2 3"></div>
-
-The pattern against itself: the copy is shifted to $j - k$, so $p[k]$ sits under $p[j]$.
-
---
-
-## Worksheet: fail[ ]
-
-Build $fail$ for `ABAABA`. Where does $k$ fall back?
-
-<details class="answer"><summary>Answer:</summary>
-
-| $j$ | 0 | 1 | 2 | 3 | 4 | 5 |
-| --- | --: | --: | --: | --: | --: | --: |
-| $p[j]$ | A | B | A | A | B | A |
-| $fail[j]$ | 0 | 0 | 1 | 1 | 2 | 3 |
-
-At $j = 3$: $k = 1$ and $p[3] = $ A $\ne p[1] = $ B, so $k = fail[0] = 0$; then $p[3] = p[0]$ gives $k = 1$.
-
-</details>
-
---
-
-## Demo: building fail[ ]
-
-<div class="algo-viz" data-algo="kmp-fail-lecture" data-config='{"width":900}'>
-<pre class="viz-fallback">
-   fail[] of ABAABA, built by matching the pattern against itself:
-   j = 1: B vs A, k = 0 · j = 2: A = A, k = 1 · j = 3: A vs B, k = fail[0] = 0, then A = A, k = 1
-   j = 4: B = B, k = 2 · j = 5: A = A, k = 3          fail = 0 0 1 1 2 3
-[ interactive demo: open this deck on the course site ]
-</pre>
-</div>
-
-<small>Step through `ABAABA`, then the preset `AABAAABAAAABAAAB`, whose fall-backs chain.</small>
 
 --
 

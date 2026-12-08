@@ -148,8 +148,8 @@
         <strong>Contents</strong>
         <ol>
           <li><a href="#bad">Right to left, and the bad-character rule</a></li>
-          <li><a href="#algo">The right[] table, and the code</a></li>
-          <li><a href="#cases">A second trace, and every case of the shift</a></li>
+          <li><a href="#right">Computing the right[] table</a></li>
+          <li><a href="#search">The search, and every case of the shift</a></li>
           <li><a href="#cost">Cost: sublinear on top, quadratic on the bottom</a></li>
           <li><a href="#ex">Exercises (with solutions)</a></li>
         </ol>
@@ -218,15 +218,13 @@
       </div>
 
       <!-- ============================================================ -->
-      <h2 id="algo">2. The right[] table, and the code</h2>
+      <h2 id="right">2. Computing the right[] table</h2>
       <p>
         The rule needs one precomputed table.
         <code>right[c]</code> is the index of the <em>rightmost</em> occurrence
         of character \(c\) in the pattern, and \(-1\) if \(c\) does not occur:
         one pass over the pattern, later occurrences overwriting earlier ones.
-        On a mismatch at \(P[j]\) against text character \(c\), the shift is
-        \(j - \mathit{right}[c]\), clamped to at least \(1\) so the pattern
-        never slides backward. For the pattern <code>NEEDLE</code> (used in the
+        For the pattern <code>NEEDLE</code> (used in the
         trace of the next section):
       </p>
       <table class="trace">
@@ -237,11 +235,9 @@
         <code>E</code> occurs three times (indices \(1, 2, 5\)) and the table
         keeps only the last, \(5\): the rightmost occurrence gives the
         <em>smallest</em> forward slide that lines the characters up, and any
-        larger slide could jump over a match. The scan itself is the
-        brute-force loop with both reversals installed: compare right to left,
-        and advance by the table&rsquo;s verdict.
+        larger slide could jump over a match.
       </p>
-      <div class="code-tabs" data-snippet="strings/boyer-moore">
+      <div class="code-tabs" data-snippet="strings/bm-right">
 <div class="ct-tabs" role="tablist">
   <button class="ct-tab" data-lang="cpp">C++</button>
   <button class="ct-tab" data-lang="java">Java</button>
@@ -255,9 +251,75 @@ vector&lt;int&gt; rightmost(const string&amp; p) {
     for (int j = 0; j &lt; (int)p.size(); j++)
         right[(unsigned char)p[j]] = j;
     return right;
-}
+}</pre>
+<pre class="ct-pane" data-lang="java" hidden>// Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
+// the pattern, -1 if absent. One pass, later occurrences overwrite: Theta(m + R).
+static int[] rightmost(String p) {
+    int[] right = new int[256];
+    Arrays.fill(right, -1);
+    for (int j = 0; j &lt; p.length(); j++)
+        right[p.charAt(j)] = j;
+    return right;
+}</pre>
+<pre class="ct-pane" data-lang="py" hidden># Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
+# the pattern; absent characters are treated as -1. One pass, later
+# occurrences overwrite: Theta(m).
+def rightmost(p):
+    right = {}
+    for j, c in enumerate(p):
+        right[c] = j                       # later occurrences overwrite
+    return right</pre>
+<pre class="ct-pane" data-lang="rs" hidden>// Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
+// the pattern, -1 if absent. One pass, later occurrences overwrite: O(m + R).
+fn rightmost(p: &amp;[u8]) -&gt; [i32; 256] {
+    let mut right = [-1i32; 256];
+    for (j, &amp;c) in p.iter().enumerate() {
+        right[c as usize] = j as i32;      // later occurrences overwrite
+    }
+    right
+}</pre>
+<!--/ct--></div>
 
-// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
+      <!-- ============================================================ -->
+      <h2 id="search">3. The search, and every case of the shift</h2>
+      <p>
+        The search uses the table in a single rule.
+        On a mismatch at \(P[j]\) against text character \(c\), the shift is
+        \(j - \mathit{right}[c]\), clamped to at least \(1\) so the pattern
+        never slides backward: \(\max(1, j - \mathit{right}[c])\).
+      </p>
+      <p>
+        One alignment&rsquo;s right-to-left scan ends in exactly one of four
+        ways, and a correct hand-trace must handle all four:
+      </p>
+      <ol>
+        <li><strong>Full match:</strong> all \(m\) comparisons succeed; report
+          the index.</li>
+        <li><strong>Mismatch, \(c\) absent</strong>
+          (\(\mathit{right}[c] = -1\)): no alignment overlapping \(c\) can
+          match; shift \(j - (-1) = j + 1\), past it entirely.</li>
+        <li><strong>Mismatch, \(\mathit{right}[c] &lt; j\):</strong> slide the
+          rightmost \(c\) under the text&rsquo;s \(c\); shift
+          \(j - \mathit{right}[c] \ge 1\).</li>
+        <li><strong>Mismatch, \(\mathit{right}[c] \ge j\):</strong> the
+          rightmost \(c\) sits at or to the <em>right</em> of the mismatch, so
+          the formula is zero or negative, a backward slide. The clamp fires:
+          shift \(1\). The rule learned nothing usable; only correctness
+          (never go backward) decides the move.</li>
+      </ol>
+      <p>
+        The scan itself is the
+        brute-force loop with both reversals installed: compare right to left,
+        and advance by the table&rsquo;s verdict.
+      </p>
+      <div class="code-tabs" data-snippet="strings/bm-search">
+<div class="ct-tabs" role="tablist">
+  <button class="ct-tab" data-lang="cpp">C++</button>
+  <button class="ct-tab" data-lang="java">Java</button>
+  <button class="ct-tab" data-lang="py">Python</button>
+  <button class="ct-tab" data-lang="rs">Rust</button>
+</div>
+<pre class="ct-pane" data-lang="cpp">// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
 // mismatch at p[j] against text character c, slide so the pattern&#x27;s rightmost
 // c lands under it: shift = j - right[c], clamped to at least 1 (never slide
 // backward). Sublinear on typical text; Theta(nm) worst case.
@@ -277,17 +339,7 @@ int bmSearch(const string&amp; t, const string&amp; p) {
     }
     return -1;                                     // no occurrence
 }</pre>
-<pre class="ct-pane" data-lang="java" hidden>// Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
-// the pattern, -1 if absent. One pass, later occurrences overwrite: Theta(m + R).
-static int[] rightmost(String p) {
-    int[] right = new int[256];
-    Arrays.fill(right, -1);
-    for (int j = 0; j &lt; p.length(); j++)
-        right[p.charAt(j)] = j;
-    return right;
-}
-
-// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
+<pre class="ct-pane" data-lang="java" hidden>// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
 // mismatch at p[j] against text character c, slide so the pattern&#x27;s rightmost
 // c lands under it: shift = j - right[c], clamped to at least 1 (never slide
 // backward). Sublinear on typical text; Theta(nm) worst case.
@@ -307,16 +359,7 @@ static int bmSearch(String t, String p) {
     }
     return -1;                                     // no occurrence
 }</pre>
-<pre class="ct-pane" data-lang="py" hidden># Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
-# the pattern; absent characters are treated as -1. One pass, later
-# occurrences overwrite: Theta(m).
-def rightmost(p):
-    right = {}
-    for j, c in enumerate(p):
-        right[c] = j                       # later occurrences overwrite
-    return right
-
-# Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
+<pre class="ct-pane" data-lang="py" hidden># Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
 # mismatch at p[j] against text character c, slide so the pattern&#x27;s rightmost
 # c lands under it: shift = j - right[c], clamped to at least 1 (never slide
 # backward). Sublinear on typical text; Theta(nm) worst case.
@@ -334,17 +377,7 @@ def bm_search(t, p):
             return i                       # all m matched: found
         i += skip
     return -1                              # no occurrence</pre>
-<pre class="ct-pane" data-lang="rs" hidden>// Bad-character table: right[c] = index of the RIGHTMOST occurrence of c in
-// the pattern, -1 if absent. One pass, later occurrences overwrite: O(m + R).
-fn rightmost(p: &amp;[u8]) -&gt; [i32; 256] {
-    let mut right = [-1i32; 256];
-    for (j, &amp;c) in p.iter().enumerate() {
-        right[c as usize] = j as i32;      // later occurrences overwrite
-    }
-    right
-}
-
-// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
+<pre class="ct-pane" data-lang="rs" hidden>// Boyer-Moore, bad-character rule: compare each alignment RIGHT to left; on a
 // mismatch at p[j] against text character c, slide so the pattern&#x27;s rightmost
 // c lands under it: shift = j - right[c], clamped to at least 1 (never slide
 // backward). Sublinear on typical text; O(nm) worst case.
@@ -380,7 +413,7 @@ fn bm_search(t: &amp;str, p: &amp;str) -&gt; i32 {
         <span class="tag">Example (the code, unrolled)</span>
         <code>EXAMPLE</code> (\(m = 7\)) in <code>HERE IS A SIMPLE EXAMPLE</code>
         (\(n = 24\), the spaces are characters), with
-        \(\mathit{right}\): <code>E</code> 6, <code>X</code> 1, <code>A</code> 2,
+        \(\mathit{right}\) (built as in &sect;2): <code>E</code> 6, <code>X</code> 1, <code>A</code> 2,
         <code>M</code> 3, <code>P</code> 4, <code>L</code> 5, every other
         character \(-1\). Each row is one comparison, right to left: the
         alignment \(i\), the pattern index \(j\), the two characters compared,
@@ -655,32 +688,10 @@ fn bm_search(t: &amp;str, p: &amp;str) -&gt; i32 {
         <code>X</code> up under the text's (\(6 - 1 = 5\)), and alignment 17
         matches all seven.</p>
       </div>
-
-      <!-- ============================================================ -->
-      <h2 id="cases">3. A second trace, and every case of the shift</h2>
-      <p>
-        One alignment&rsquo;s right-to-left scan ends in exactly one of four
-        ways, and a correct hand-trace must handle all four:
-      </p>
-      <ol>
-        <li><strong>Full match:</strong> all \(m\) comparisons succeed; report
-          the index.</li>
-        <li><strong>Mismatch, \(c\) absent</strong>
-          (\(\mathit{right}[c] = -1\)): no alignment overlapping \(c\) can
-          match; shift \(j - (-1) = j + 1\), past it entirely.</li>
-        <li><strong>Mismatch, \(\mathit{right}[c] &lt; j\):</strong> slide the
-          rightmost \(c\) under the text&rsquo;s \(c\); shift
-          \(j - \mathit{right}[c] \ge 1\).</li>
-        <li><strong>Mismatch, \(\mathit{right}[c] \ge j\):</strong> the
-          rightmost \(c\) sits at or to the <em>right</em> of the mismatch, so
-          the formula is zero or negative, a backward slide. The clamp fires:
-          shift \(1\). The rule learned nothing usable; only correctness
-          (never go backward) decides the move.</li>
-      </ol>
       <p>
         The &sect;1 trace showed cases 1, 2, and 3 with every mismatch on the
-        <em>first</em> comparison. This trace adds a mismatch <em>after</em> a
-        partial match: <code>NEEDLE</code> (\(m = 6\)) in
+        <em>first</em> comparison. Like alignment 9 above, this trace has a
+        mismatch <em>after</em> a partial match: <code>NEEDLE</code> (\(m = 6\)) in
         <code>FINDINAHAYSTACKNEEDLE</code> (\(n = 21\)), with the
         \(\mathit{right}\) table of &sect;2:
       </p>
@@ -1103,10 +1114,36 @@ fn bm_search(t: &amp;str, p: &amp;str) -&gt; i32 {
       </ol>
 
       <footer>
-        Data Structures &amp; Algorithms &middot; Boyer&ndash;Moore v1.1
+        Data Structures &amp; Algorithms &middot; Boyer&ndash;Moore v1.2
         &middot; prepared by Dr. Marcel Gavriliu. Typeset with MathJax; interactive
         demos in the course library.
       </footer>
     </div>
+    <script>
+      // code-tabs: per-snippet language selector, synced across the page (and
+      // across pages) via localStorage. Works offline: all languages inline.
+      (function () {
+        const KEY = "css343-lang";
+        function apply(lang) {
+          document.querySelectorAll(".code-tabs").forEach((ct) => {
+            const panes = [...ct.querySelectorAll(".ct-pane")];
+            const has = panes.some((p) => p.dataset.lang === lang);
+            const use = has ? lang : (panes[0] && panes[0].dataset.lang);
+            panes.forEach((p) => { p.hidden = p.dataset.lang !== use; });
+            ct.querySelectorAll(".ct-tab").forEach((t) =>
+              t.classList.toggle("on", t.dataset.lang === use));
+          });
+        }
+        document.addEventListener("click", (e) => {
+          const t = e.target.closest(".ct-tab");
+          if (!t) return;
+          localStorage.setItem(KEY, t.dataset.lang);
+          apply(t.dataset.lang);
+        });
+        const saved = localStorage.getItem(KEY) || "cpp";
+        if (document.readyState !== "loading") apply(saved);
+        else document.addEventListener("DOMContentLoaded", () => apply(saved));
+      })();
+    </script>
   </body>
 </html>
