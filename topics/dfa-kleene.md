@@ -1,10 +1,10 @@
 <!--
   TOPIC · From NFA to DFA, and Kleene's theorem.
-  Teaches: the subset construction (each DFA state a set of NFA states, the simulation precomputed), on (A|B)*B; minimizing to two states; the exponential blowup (the k-th character from the end), with the proof that no DFA does better; Kleene's theorem; which machine to use.
+  Teaches: the subset construction (each DFA state a set of NFA states, the simulation precomputed), on (A|B)*B, then unrolled one row per set and letter; minimizing to two states; Kleene's theorem; which machine to use (the DFA's up to 2^m states). The blowup example (the k-th character from the end, 2^k states) is in the last slide's note only.
   Needs:   NFA simulation.
   Demos:   none on the slides (the registry's nfa2dfa, two stacked panels, does not fit one); figures str-re-dfa-abstarb, str-re-dfa-min (tools/gen-string-figures.mjs)
   Program: code/regex/nfa.cpp (subset construction counts)
-  Budget:  ~14 min, 7 slides.
+  Budget:  ~12 min, 6 slides.
   Ported from Summer 2026 L17-regex-automata.md, part 4.
 -->
 
@@ -61,19 +61,6 @@ $D_0$ and $D_1$ behave identically: both go to $D_1$ on A, to $D_2$ on B, and ne
    A leads to q0, B to q1, from either state"></div>
 
 Two states: "does not end in B" and "ends in B". The minimal DFA of a language is unique.
-
---
-
-## The blowup
-
-The $k$-th character from the end is A: `(A|B)*A(A|B)`$^{k-1}$, that is `(A|B)*A`, then $k - 1$ copies of `(A|B)`.
-
-| $k$ | 1 | 2 | 3 | 4 | 5 |
-| --- | --: | --: | --: | --: | --: |
-| NFA states | 10 | 15 | 20 | 25 | 30 |
-| DFA states (subset construction) | 3 | 5 | 9 | 17 | 33 |
-
-No DFA has fewer than $2^k$ states: two different $k$-letter strings differ somewhere; append letters until that position is $k$-th from the end, and one is accepted, the other not. So they end in different states.
 
 --
 
