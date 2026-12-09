@@ -31,21 +31,21 @@ NFA buildNFA(const string& pattern) {
     int m = nfa.m;
     vector<int> ops;                            // positions of ( and |
     for (int i = 0; i < m; i++) {
-        int leftParenPos = i;                   // start of the atom ending at i
+        int lp = i;                             // start of the atom ending at i
         if (re[i] == '(' || re[i] == '|') ops.push_back(i);
         else if (re[i] == ')') {
             int orPos = ops.back(); ops.pop_back();
             if (re[orPos] == '|') {             // wire the alternation
-                leftParenPos = ops.back(); ops.pop_back();
-                nfa.eps[leftParenPos].push_back(orPos + 1);
+                lp = ops.back(); ops.pop_back();
+                nfa.eps[lp].push_back(orPos + 1);
                 nfa.eps[orPos].push_back(i);
             } else {
-                leftParenPos = orPos;
+                lp = orPos;
             }
         }
-        if (i < m - 1 && re[i + 1] == '*') {    // a * follows: closure
-            nfa.eps[leftParenPos].push_back(i + 1);
-            nfa.eps[i + 1].push_back(leftParenPos);
+        if (i < m - 1 && re[i + 1] == '*') {    // closure around lp..i
+            nfa.eps[lp].push_back(i + 1);
+            nfa.eps[i + 1].push_back(lp);
         }
         if (re[i] == '(' || re[i] == '*' || re[i] == ')')
             nfa.eps[i].push_back(i + 1);        // fall through a metacharacter
@@ -111,19 +111,19 @@ void printScan(const string& pattern) {
     vector<int> ops;
     for (int i = 0; i < m; i++) {
         string added;
-        int leftParenPos = i;
+        int lp = i;
         if (re[i] == '(' || re[i] == '|') ops.push_back(i);
         else if (re[i] == ')') {
             int orPos = ops.back(); ops.pop_back();
             if (re[orPos] == '|') {
-                leftParenPos = ops.back(); ops.pop_back();
-                eps[leftParenPos].push_back(orPos + 1); added += " " + to_string(leftParenPos) + "->" + to_string(orPos + 1);
+                lp = ops.back(); ops.pop_back();
+                eps[lp].push_back(orPos + 1); added += " " + to_string(lp) + "->" + to_string(orPos + 1);
                 eps[orPos].push_back(i); added += " " + to_string(orPos) + "->" + to_string(i);
-            } else leftParenPos = orPos;
+            } else lp = orPos;
         }
         if (i < m - 1 && re[i + 1] == '*') {
-            eps[leftParenPos].push_back(i + 1); added += " " + to_string(leftParenPos) + "->" + to_string(i + 1);
-            eps[i + 1].push_back(leftParenPos); added += " " + to_string(i + 1) + "->" + to_string(leftParenPos);
+            eps[lp].push_back(i + 1); added += " " + to_string(lp) + "->" + to_string(i + 1);
+            eps[i + 1].push_back(lp); added += " " + to_string(i + 1) + "->" + to_string(lp);
         }
         if (re[i] == '(' || re[i] == '*' || re[i] == ')') { eps[i].push_back(i + 1); added += " " + to_string(i) + "->" + to_string(i + 1); }
         string st = "[";

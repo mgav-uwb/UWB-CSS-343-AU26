@@ -114,6 +114,13 @@ The skip at 3 is the star's cycle 2→3→2: without `seen`, the loop would go r
 ## One character at a time
 
 ```cpp
+bool consumes(const NFA& nfa, int u, char c) {
+    if (u >= nfa.m) return false;                 // the accept state
+    char r = nfa.re[u];
+    if (r == '(' || r == ')' || r == '|' || r == '*') return false;
+    return r == c;
+}
+
 bool matches(const NFA& nfa, const string& text) {
     set<int> pc = closure(nfa, {0});              // states reachable on ""
     for (char c : text) {
@@ -126,7 +133,7 @@ bool matches(const NFA& nfa, const string& text) {
 }
 ```
 
-`consumes(nfa, u, c)`: state $u$ is the letter $c$. Homework 10 gives it.
+A letter state reads its own letter; Homework 10 gives `consumes`.
 
 --
 
