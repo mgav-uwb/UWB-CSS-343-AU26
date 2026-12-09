@@ -4,7 +4,7 @@
   Needs:   Thompson's construction, graph search (DFS).
   Demos:   nfa-sim (registry slug); figure str-nfa-big-start (tools/gen-string-figures.mjs)
   Program: code/regex/nfa.cpp
-  Budget:  ~24 min, 12 slides.
+  Budget:  ~26 min, 13 slides.
   Ported from Summer 2026 L17-regex-automata.md, part 4.
 -->
 
@@ -41,12 +41,16 @@ Keep the **set** of states some path can be in:
 
 ## The $\varepsilon$-closure
 
-The states reachable from a set by ε-edges alone: a **graph search** over the ε-edges.
+<div class="def"><span class="tag">Definition (ε-closure)</span>
 
-<div><img src="../../topics/figures/strings/str-nfa-big-start.svg" style="height:190px" alt="
+The **ε-closure** of a set of states $S$: every state reachable from $S$ by ε-edges alone, $S$ included. Computing it is a **graph search**.
+
+</div>
+
+<div><img src="../../topics/figures/strings/str-nfa-big-start.svg" style="height:150px" alt="
    ((A*B|AC)D) with the start set {0, 1, 2, 3, 4, 6} drawn purple"></div>
 
-From $\{0\}$: $\{0, 1, 2, 3, 4, 6\}$. Armed: 2 (an A of `A*B`), 4 (its B), 6 (the A of `AC`).
+From $\lbrace0\rbrace$: $\lbrace0, 1, 2, 3, 4, 6\rbrace$. Armed: 2 (an A of `A*B`), 4 (its B), 6 (the A of `AC`).
 
 --
 
@@ -86,6 +90,27 @@ A depth-first search, seeded with **every** state of `s`.
 
 --
 
+## The closure, unrolled
+
+`closure(nfa, {0})` on `((A*B|AC)D)`, one row per `while` pass:
+
+<div style="font-size:0.72em">
+
+| pop $u$ | `eps[u]` | the `for` loop | stack after | seen after |
+| :-: | --- | --- | --- | --- |
+| 0 | 1 | push 1 | 1 | 0 1 |
+| 1 | 2, 6 | push 2, push 6 | 2 6 | 0 1 2 6 |
+| 6 | none | | 2 | 0 1 2 6 |
+| 2 | 3 | push 3 | 3 | 0 1 2 3 6 |
+| 3 | 2, 4 | **2 seen: skip**; push 4 | 4 | 0 1 2 3 4 6 |
+| 4 | none | | (empty) | 0 1 2 3 4 6 |
+
+</div>
+
+The skip at 3 is the star's cycle 2→3→2: without `seen`, the loop would go round it forever.
+
+--
+
 ## One character at a time
 
 ```cpp
@@ -109,12 +134,12 @@ bool matches(const NFA& nfa, const string& text) {
 
 | read | advance to | then close | |
 | :-: | --- | --- | --- |
-| | | $\{0, 1, 2, 3, 4, 6\}$ | start |
-| A | $\{3, 7\}$ | $\{2, 3, 4, 7\}$ | both branches alive |
-| A | $\{3\}$ | $\{2, 3, 4\}$ | `AC` is dead |
-| A | $\{3\}$ | $\{2, 3, 4\}$ | |
-| B | $\{5\}$ | $\{5, 8, 9\}$ | |
-| D | $\{10\}$ | $\{10, 11\}$ | 11 = $m$: **accept** |
+| | | $\lbrace0, 1, 2, 3, 4, 6\rbrace$ | start |
+| A | $\lbrace3, 7\rbrace$ | $\lbrace2, 3, 4, 7\rbrace$ | both branches alive |
+| A | $\lbrace3\rbrace$ | $\lbrace2, 3, 4\rbrace$ | `AC` is dead |
+| A | $\lbrace3\rbrace$ | $\lbrace2, 3, 4\rbrace$ | |
+| B | $\lbrace5\rbrace$ | $\lbrace5, 8, 9\rbrace$ | |
+| D | $\lbrace10\rbrace$ | $\lbrace10, 11\rbrace$ | 11 = $m$: **accept** |
 
 --
 
@@ -126,9 +151,9 @@ Run `((A*B|AC)D)` on `ABD`, then on `AAC`.
 
 | | start | A | B | D |
 | --- | --- | --- | --- | --- |
-| `ABD` | $\{0,1,2,3,4,6\}$ | $\{2,3,4,7\}$ | $\{5,8,9\}$ | $\{10,11\}$: accept |
+| `ABD` | $\lbrace0,1,2,3,4,6\rbrace$ | $\lbrace2,3,4,7\rbrace$ | $\lbrace5,8,9\rbrace$ | $\lbrace10,11\rbrace$: accept |
 
-`AAC`: after `AA`, $\{2, 3, 4\}$; no state reads C: $\{\}$, reject.
+`AAC`: after `AA`, $\lbrace2, 3, 4\rbrace$; no state reads C: $\lbrace\rbrace$, reject.
 
 </details>
 

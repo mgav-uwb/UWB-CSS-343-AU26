@@ -37,6 +37,6 @@ Not regular: anything that must count without bound, such as $\mathtt{A}^n\matht
 
 ## This week
 
-- **Homework 10** (trie insert and longest prefix, KMP, Boyer-Moore, ε-closure and NFA simulation): due **Fri Dec 11, 11:59 PM**, no late tokens
+- **Homework 10** (trie insert and longest prefix, KMP (Knuth-Morris-Pratt substring search), Boyer-Moore (substring search that compares right to left), ε-closure and NFA simulation): due **Fri Dec 11, 11:59 PM**, no late tokens
 - **Final exam**: **Wed Dec 16, 1:15–3:15 PM**, in this room; comprehensive, on paper, with questions on PA3
 - one sheet of notes, written by hand, **both sides**

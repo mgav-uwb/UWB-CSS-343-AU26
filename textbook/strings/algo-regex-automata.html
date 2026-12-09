@@ -159,18 +159,18 @@
       <div class="def">
         <span class="tag">Definition (regular expression; language)</span>
         A <strong>regular expression</strong> (regex) over an alphabet is a pattern
-        built from single characters and four operations:
+        built from single characters by three operations:
         <strong>concatenation</strong> (<code>AB</code>: an <code>A</code>
         then a <code>B</code>), <strong>or</strong> (<code>A|B</code>: an
-        <code>A</code> or a <code>B</code>), <strong>closure</strong>
-        (<code>A*</code>: zero or more <code>A</code>&rsquo;s), and
-        <strong>grouping</strong> (<code>(&hellip;)</code>). A regex denotes a
+        <code>A</code> or a <code>B</code>), and <strong>closure</strong>
+        (<code>A*</code>: zero or more <code>A</code>&rsquo;s), with
+        parentheses (<code>(&hellip;)</code>) to group. A regex denotes a
         <strong>language</strong> \(L\) (the set of all strings it matches), and a string <strong>matches</strong> the regex if and only if it is
         <em>in</em> that language.
       </div>
       <p>
         You use regexes daily (<code>grep</code>, editor find, input
-        validation), and the four operations generate everything:
+        validation), and the three operations generate everything:
       </p>
       <table>
         <tr><th>regex</th><th>matches</th></tr>
@@ -234,7 +234,7 @@
       </div>
       <div class="aside">
         <span class="tag">Everything else is sugar</span>
-        The rest of practical regex syntax is shorthand over the four
+        The rest of practical regex syntax is shorthand over the three
         operations. Here <strong>\(\varepsilon\) is the <em>empty
         string</em></strong>: zero characters, the theory-book name for
         <code>&quot;&quot;</code>, and the same \(\varepsilon\) that labels
@@ -254,7 +254,7 @@
         </table>
         (Inside brackets <code>^</code> negates; outside them, as the end of
         this aside explains, it anchors.)
-        Because it is all sugar, machinery for the four core operations
+        Because it is all sugar, machinery for the three core operations
         handles every regex. Two practical symbols are <em>not</em> sugar,
         because they change what &ldquo;match&rdquo; means rather than
         describing strings: <code>^</code> anchors the match to the start of
@@ -368,10 +368,17 @@
         regex: one describes a language, the other decides membership in it. A
         concrete example first, in the easy <em>deterministic</em> flavor.
       </p>
+      <div class="def">
+        <span class="tag">Definition (deterministic finite automaton, DFA)</span>
+        A finite automaton is <strong>deterministic</strong> (a
+        <strong>DFA</strong>) if it has exactly <em>one</em> transition for each
+        (state, character) pair: the current state and the next character fix
+        the next state. Running it on a text of \(n\) characters is \(n\)
+        table lookups, and its only memory is the current state.
+      </div>
       <div class="ex">
         <span class="tag">Example (a DFA for <code>(0|1)*0</code>)</span>
-        A <strong>deterministic finite automaton</strong> (DFA) has exactly
-        <em>one</em> transition per (state, character) pair. This two-state DFA
+        This two-state DFA
         recognizes binary strings ending in <code>0</code>: the same
         &ldquo;ends in&hellip;&rdquo; language you wrote a regex for in &sect;1, one
         alphabet over:
@@ -474,8 +481,8 @@
       <h2 id="build">3. Thompson&rsquo;s construction: from regex to NFA</h2>
       <p>
         <strong>Thompson&rsquo;s construction</strong> turns any regex into an NFA
-        <em>compositionally</em>: each of the four operations has a fixed little
-        machine (a <em>gadget</em>) with a single entry and a single
+        <em>compositionally</em>: a single character and each of the three
+        operations has a fixed little machine (a <em>gadget</em>) with a single entry and a single
         exit, and gadgets plug together with \(\varepsilon\)-transitions, following
         the regex&rsquo;s recursive structure. Because every piece has one way in
         and one way out, they compose without special cases: the same
@@ -622,7 +629,7 @@
         </figcaption>
       </figure>
       <p>
-        Four operators, four wirings, each preserving the single-entry/single-exit
+        A character and three operations, four wirings, each preserving the single-entry/single-exit
         invariant, so they nest freely, and building an NFA from a regex is
         just applying them along the parse. Note the skip edge in the closure
         gadget: it is the machine-level face of &ldquo;<code>(AB)*</code> matches
@@ -874,35 +881,38 @@
           state.
         </p>
       </div>
-      <div class="ex">
-        <span class="tag">Example (the scan, with the stack: when each edge appears)</span>
-        The print book draws this as twelve little machines growing row by
-        row; here it is as a table, for the wrapped
-        <code>((A*B|AC)D)</code>. The stack holds the positions of
-        <code>(</code> and <code>|</code>:
-        <!-- gen:str re-scan-table -->
+      <div class="ex" id="scan-unrolled">
+        <span class="tag">Example (the scan, unrolled)</span>
+        The construction&rsquo;s loop on the wrapped <code>((A*B|AC)D)</code>,
+        one row per character. Each row names the branch of the code that runs
+        (the rules in the table above), the value of <code>lp</code> (where the
+        atom or group ending at \(i\) begins: \(i\) itself, or the matching
+        <code>(</code> after a <code>)</code>), the stack of <code>(</code> and
+        <code>|</code> positions after the step, and the edges it adds:
 <table class="trace">
-<tr><th class="lab">i</th><th>re[i]</th><th>stack</th><th>edges added at this step</th></tr>
-<tr><td class="lab">0</td><td class="cell">(</td><td class="cell">[0]</td><td style="text-align:left">&epsilon; 0&rarr;1 (fall through)</td></tr>
-<tr><td class="lab">1</td><td class="cell">(</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 1&rarr;2 (fall through)</td></tr>
-<tr><td class="lab">2</td><td class="cell">A</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 2&rarr;3, &epsilon; 3&rarr;2, 2&nbsp;&ndash;A&rarr;&nbsp;3 (lookahead sees the '*')</td></tr>
-<tr><td class="lab">3</td><td class="cell">*</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 3&rarr;4 (fall through)</td></tr>
-<tr><td class="lab">4</td><td class="cell">B</td><td class="cell">[0,1]</td><td style="text-align:left">4&nbsp;&ndash;B&rarr;&nbsp;5</td></tr>
-<tr><td class="lab">5</td><td class="cell">|</td><td class="cell">[0,1,5]</td><td style="text-align:left">nothing yet: pushed, wired at the ')'</td></tr>
-<tr><td class="lab">6</td><td class="cell">A</td><td class="cell">[0,1,5]</td><td style="text-align:left">6&nbsp;&ndash;A&rarr;&nbsp;7</td></tr>
-<tr><td class="lab">7</td><td class="cell">C</td><td class="cell">[0,1,5]</td><td style="text-align:left">7&nbsp;&ndash;C&rarr;&nbsp;8</td></tr>
-<tr><td class="lab">8</td><td class="cell">)</td><td class="cell">[0]</td><td style="text-align:left">pop '|'(5) and '('(1): &epsilon; 1&rarr;6, &epsilon; 5&rarr;8, &epsilon; 8&rarr;9</td></tr>
-<tr><td class="lab">9</td><td class="cell">D</td><td class="cell">[0]</td><td style="text-align:left">9&nbsp;&ndash;D&rarr;&nbsp;10</td></tr>
-<tr><td class="lab">10</td><td class="cell">)</td><td class="cell">[]</td><td style="text-align:left">&epsilon; 10&rarr;11 (fall through)</td></tr>
+<tr><th class="lab">i</th><th>re[i]</th><th>the code that runs</th><th>lp</th><th>stack after</th><th>edges added</th></tr>
+<tr><td class="lab">0</td><td class="cell">(</td><td style="text-align:left">push 0; fall through</td><td class="cell">0</td><td class="cell">[0]</td><td style="text-align:left">&epsilon; 0&rarr;1 (fall through)</td></tr>
+<tr><td class="lab">1</td><td class="cell">(</td><td style="text-align:left">push 1; fall through</td><td class="cell">1</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 1&rarr;2 (fall through)</td></tr>
+<tr><td class="lab">2</td><td class="cell">A</td><td style="text-align:left">a <code>*</code> follows: wire the star around 2..2</td><td class="cell">2</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 2&rarr;3 (skip), &epsilon; 3&rarr;2 (repeat), match 2&nbsp;&ndash;A&rarr;&nbsp;3</td></tr>
+<tr><td class="lab">3</td><td class="cell">*</td><td style="text-align:left">fall through</td><td class="cell">3</td><td class="cell">[0,1]</td><td style="text-align:left">&epsilon; 3&rarr;4 (fall through)</td></tr>
+<tr><td class="lab">4</td><td class="cell">B</td><td style="text-align:left">none: a letter</td><td class="cell">4</td><td class="cell">[0,1]</td><td style="text-align:left">match 4&nbsp;&ndash;B&rarr;&nbsp;5</td></tr>
+<tr><td class="lab">5</td><td class="cell">|</td><td style="text-align:left">push 5</td><td class="cell">5</td><td class="cell">[0,1,5]</td><td style="text-align:left">none yet</td></tr>
+<tr><td class="lab">6</td><td class="cell">A</td><td style="text-align:left">none: a letter</td><td class="cell">6</td><td class="cell">[0,1,5]</td><td style="text-align:left">match 6&nbsp;&ndash;A&rarr;&nbsp;7</td></tr>
+<tr><td class="lab">7</td><td class="cell">C</td><td style="text-align:left">none: a letter</td><td class="cell">7</td><td class="cell">[0,1,5]</td><td style="text-align:left">match 7&nbsp;&ndash;C&rarr;&nbsp;8</td></tr>
+<tr><td class="lab">8</td><td class="cell">)</td><td style="text-align:left">pop the <code>|</code> at 5 and the <code>(</code> at 1: wire the <code>|</code>; fall through</td><td class="cell">1</td><td class="cell">[0]</td><td style="text-align:left">&epsilon; 1&rarr;6 (fork), &epsilon; 5&rarr;8 (jump), &epsilon; 8&rarr;9 (fall through)</td></tr>
+<tr><td class="lab">9</td><td class="cell">D</td><td style="text-align:left">none: a letter</td><td class="cell">9</td><td class="cell">[0]</td><td style="text-align:left">match 9&nbsp;&ndash;D&rarr;&nbsp;10</td></tr>
+<tr><td class="lab">10</td><td class="cell">)</td><td style="text-align:left">pop the <code>(</code> at 0; fall through</td><td class="cell">0</td><td class="cell">[]</td><td style="text-align:left">&epsilon; 10&rarr;11 (fall through)</td></tr>
+<tr><td colspan="6" style="text-align:left">9 &epsilon;-edges added by the code; 5 match edges, one per letter, implicit in the encoding (state <em>i</em> reads <code>re[i]</code>)</td></tr>
 </table>
-<!-- /gen:str re-scan-table -->
-        Two timings are worth noticing. The star pair arrives <em>early</em>,
-        at \(i=2\), by lookahead: the scan sees the coming <code>*</code>
-        and wires skip and repeat around the atom that just ended. The
-        <code>|</code> is the opposite: <em>silent</em> when scanned, it only
-        pushes its position, and both of its \(\varepsilon\)-edges (the
-        fork \(1\to6\) and the join \(5\to8\)) materialize when the
-        <code>)</code> pops it at \(i=8\). The stack never holds more than
+        Two timings are worth noticing. The star&rsquo;s pair arrives
+        <em>early</em>, at \(i=2\): the scan looks one character ahead, sees
+        the coming <code>*</code>, and wires skip and repeat around
+        <code>lp..i</code>, the atom that just ended. The <code>|</code> is the
+        opposite: <em>silent</em> when scanned, it only pushes its position,
+        and both of its \(\varepsilon\)-edges (the fork \(1\to6\) and the
+        jump \(5\to8\)) appear when the <code>)</code> at \(i=8\) pops it,
+        together with the <code>(</code> beneath it, which is why
+        <code>lp</code> is \(1\) on that row. The stack never holds more than
         the nesting depth: \(O(1)\) work per character, which is the
         Proposition below.
       </div>
@@ -1057,8 +1067,9 @@
         <a href="../../lib/demo.html?ds=nfa-build">Regex&nbsp;&rarr;&nbsp;NFA
         construction demo</a>. Type a regex over letters and <code>( ) | *</code> (up to 12
         characters, balanced parens) and press <em>Build</em>: the construction
-        replays edge by edge; states laid out one per character, then each
-        \(\varepsilon\)-edge with the rule that added it, then the match edges.
+        replays the scan one character at a time, as in the unrolled table above: a
+        pill names the branch of the code that runs, with \(i\), <code>lp</code> and the
+        stack, and each \(\varepsilon\)-edge and match edge appears as it is added.
         Build <code>A*B</code> first and compare with the worked figure (the
         implicit wrap shifts every state up by one and adds the two end
         fall-throughs); then build the default <code>(A*B|AC)D</code> and check the
@@ -1390,6 +1401,35 @@ impl Nfa {
 <p class="ct-src">source: <code>code/regex/nfa.cpp &middot; code/regex/nfa.java &middot; code/regex/nfa.py &middot; code/regex/nfa.rs</code></p>
 <!--/ct--></div>
       <p class="note stl-ref">Standard library in this code: <a href="../foundations/foundation-stl-primer.html#vector"><code>vector::assign</code></a>, <a href="../foundations/foundation-stl-primer.html#map"><code>set</code></a> (<a href="../foundations/foundation-stl-primer.html">STL Primer</a>).</p>
+      <div class="ex" id="closure-unrolled">
+        <span class="tag">Example (the closure, unrolled)</span>
+        <code>closure({0})</code> on the machine of the scan in &sect;3,
+        <code>((A*B|AC)D)</code>, exactly as the code above runs it:
+        <code>seen</code> starts as \(\{0\}\) and the stack as \([0]\);
+        each pass of the <code>while</code> loop pops one state \(u\) and
+        tries its \(\varepsilon\)-edges in the order the scan added them
+        (\(1\to2\) at \(i=1\) before \(1\to6\) at \(i=8\)). A state is
+        pushed only when <code>seen.insert(v)</code> reports it new:
+<table class="trace">
+<tr><th class="lab">pass</th><th>pop u</th><th>eps[u]</th><th>each v: seen.insert(v)</th><th>stack after</th><th>seen after</th></tr>
+<tr><td class="lab">1</td><td class="cell">0</td><td class="cell">[1]</td><td style="text-align:left">1 new: push</td><td class="cell">[1]</td><td class="cell">{0,1}</td></tr>
+<tr><td class="lab">2</td><td class="cell">1</td><td class="cell">[2, 6]</td><td style="text-align:left">2 new: push; 6 new: push</td><td class="cell">[2,6]</td><td class="cell">{0,1,2,6}</td></tr>
+<tr><td class="lab">3</td><td class="cell">6</td><td class="cell">[]</td><td style="text-align:left">no &epsilon;-edges</td><td class="cell">[2]</td><td class="cell">{0,1,2,6}</td></tr>
+<tr><td class="lab">4</td><td class="cell">2</td><td class="cell">[3]</td><td style="text-align:left">3 new: push</td><td class="cell">[3]</td><td class="cell">{0,1,2,3,6}</td></tr>
+<tr><td class="lab">5</td><td class="cell">3</td><td class="cell">[2, 4]</td><td style="text-align:left">2 already seen: <strong>skip</strong>; 4 new: push</td><td class="cell">[4]</td><td class="cell">{0,1,2,3,4,6}</td></tr>
+<tr><td class="lab">6</td><td class="cell">4</td><td class="cell">[]</td><td style="text-align:left">no &epsilon;-edges</td><td class="cell">[]</td><td class="cell">{0,1,2,3,4,6}</td></tr>
+<tr><td colspan="6" style="text-align:left">closure({0}) = {0, 1, 2, 3, 4, 6}: 6 pops, 6 &epsilon;-edges examined</td></tr>
+</table>
+        Pass 5 is the one the <code>seen</code> set exists for. The edge
+        \(3\to2\) is the star&rsquo;s repeat, and \(2\) is already seen, so
+        it is skipped; without the check the search would push \(2\), then
+        \(3\), then \(2\) again, around the star&rsquo;s cycle forever. Each
+        state is pushed once and each \(\varepsilon\)-edge out of a reached
+        state is examined once, so a closure costs \(O(m)\). The result arms
+        three letter states before any input: \(2\) (the <code>A</code> of
+        <code>A*B</code>), \(4\) (its <code>B</code>, since the star may run
+        zero times) and \(6\) (the <code>A</code> of <code>AC</code>).
+      </div>
       <h3>Worked traces on <code>A*B</code></h3>
       <p>
         Run the four-state <code>A*B</code> machine (match edges
@@ -1535,7 +1575,7 @@ impl Nfa {
         \(O(m)\)-edge \(\varepsilon\)-digraph (\(O(m)\) work) for
         \(n\) characters. There is no input that makes this engine blow up, because
         the set is bounded by the state count no matter how the branches multiply.
-        Compare <a href="algo-kmp.html">Knuth&ndash;Morris&ndash;Pratt (KMP)</a>: the same flavor of
+        Compare <a href="algo-kmp.html">Knuth&ndash;Morris&ndash;Pratt (KMP) substring search</a>: the same flavor of
         promise (linear, worst-case, never backs up over the text), one level more general. <span class="qed">&#8718;</span>
       </div>
       <div class="thm">
@@ -1647,7 +1687,7 @@ impl Nfa {
         back references is NP-hard, so the exponential is not laziness that a
         better implementation could optimize away: it is the price of leaving the
         regular languages. The engineering rule follows. If your pattern needs
-        only the four operations and their sugar, which is almost always, an
+        only the three operations and their sugar, which is almost always, an
         automaton engine gives you the same answer with a guarantee.
       </div>
       <div class="demo">
@@ -1682,7 +1722,7 @@ impl Nfa {
       <div class="proof">
         <strong>Why, in both directions (sketch).</strong>
         <em>Regex \(\to\) automaton</em> is &sect;3: Thompson&rsquo;s construction
-        is itself the proof, an explicit \(O(m)\) recipe. <em>Automaton \(\to\)
+        (a regex to an NFA, one state per character) is itself the proof, an explicit \(O(m)\) recipe. <em>Automaton \(\to\)
         regex</em> is <strong>state elimination</strong>: remove states one at a
         time, and whenever a state goes, merge the paths through it into a single
         edge labeled by a <em>regex</em>: concatenate what came in and out,
@@ -1710,7 +1750,7 @@ impl Nfa {
         step.
       </div>
       <div class="ex">
-        <span class="tag">Example (the subset construction, worked as a worklist)</span>
+        <span class="tag">Example (the subset construction, unrolled: one row per state and letter)</span>
         Determinize <code>(A|B)*B</code>. Wrapped it is
         <code>((A|B)*B)</code>: states \(0..9\), accept \(9\), built by the
         rules of &sect;3:
@@ -1809,7 +1849,8 @@ impl Nfa {
           \(\{0,1,2,4,6,7\}\), the three letter states \(2, 4, 7\) all armed
           before any input, because the star may run zero times.
           \(\varepsilon\)-closure(\(\{3\}\)) walks \(3\to5\), \(5\to6\),
-          \(6\to1\) and \(6\to7\), then \(1\to2,4,6\):
+          \(6\to1\) and \(6\to7\), then \(1\to2\) and \(1\to4\)
+          (\(1\to6\) finds \(6\) seen):
           \(\{1,2,3,4,5,6,7\}\), which is \(D_0\) plus the just-consumed
           \(3\) and \(5\), minus the unreachable start state \(0\).
           \(\varepsilon\)-closure(\(\{5,8\}\)) adds \(9\) from \(8\to9\), and
@@ -2012,7 +2053,7 @@ impl Nfa {
       <table>
         <tr><th>you match&hellip;</th><th>use</th><th>why</th></tr>
         <tr><td>a pattern <strong>once</strong></td><td>simulate the NFA</td><td>\(O(mn)\), no build cost worth amortizing</td></tr>
-        <tr><td><strong>one pattern, many texts</strong> (a lexer)</td><td>compile to a <strong>DFA</strong></td><td>pay the subset construction once, then \(O(n)\) per text</td></tr>
+        <tr><td><strong>one pattern, many texts</strong> (a lexer)</td><td>compile to a <strong>DFA</strong></td><td>pay the subset construction (NFA to DFA, one DFA state per set of NFA states) once, then \(O(n)\) per text</td></tr>
         <tr><td><strong>untrusted</strong> patterns or inputs</td><td>NFA simulation</td><td>guaranteed \(O(mn)\), immune to ReDoS</td></tr>
       </table>
       <p>
@@ -2022,7 +2063,7 @@ impl Nfa {
         every compiler tokenizes source with a (minimized) DFA generated by tools
         like <code>flex</code>; protocol validators run automata over byte streams.
         One more callback: KMP&rsquo;s precomputed failure-function table from the
-        <a href="algo-kmp.html"><em>Knuth&ndash;Morris&ndash;Pratt</em></a> handout <em>is</em> a DFA,
+        <a href="algo-kmp.html"><em>Knuth&ndash;Morris&ndash;Pratt</em></a> handout (substring search that never re-reads the text) <em>is</em> a DFA,
         specialized to a single fixed pattern: you were doing automata
         theory before the vocabulary arrived. Pattern \(\to\) machine
         threads through the whole strings unit.
@@ -2154,7 +2195,7 @@ impl Nfa {
           </details>
         </li>
         <li>
-          Run the subset construction on the wrapped <code>(A*B)</code> machine
+          Run the subset construction (NFA to DFA: each DFA state a set of NFA states) on the wrapped <code>(A*B)</code> machine
           (states \(0..5\), accept \(5\); \(\varepsilon\)-edges \(0\to1\),
           \(1\to2\), \(2\to1\), \(2\to3\), \(4\to5\); match edges
           \(1\,\xrightarrow{\texttt{A}}\,2\) and
@@ -2266,7 +2307,7 @@ impl Nfa {
       </ol>
 
       <footer>
-        Data Structures &amp; Algorithms &middot; Regular Expressions &amp; Automata v1.2
+        Data Structures &amp; Algorithms &middot; Regular Expressions &amp; Automata v1.3
         &middot; prepared by Dr. Marcel Gavriliu. Typeset with MathJax; interactive
         demos in the course library.
       </footer>

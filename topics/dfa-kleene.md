@@ -4,7 +4,7 @@
   Needs:   NFA simulation.
   Demos:   none on the slides (the registry's nfa2dfa, two stacked panels, does not fit one); figures str-re-dfa-abstarb, str-re-dfa-min (tools/gen-string-figures.mjs)
   Program: code/regex/nfa.cpp (subset construction counts)
-  Budget:  ~12 min, 6 slides.
+  Budget:  ~14 min, 7 slides.
   Ported from Summer 2026 L17-regex-automata.md, part 4.
 -->
 
@@ -26,6 +26,29 @@ The simulation's sets are finite in number: make **each set a DFA state**, and p
    every state goes to D1 on A and to D2 on B"></div>
 
 `(A|B)*B`: a 10-state NFA, a 3-state DFA. A state accepts if its set holds $m$.
+
+--
+
+## Building the DFA
+
+`((A|B)*B)`: 2 reads A; 4 and 7 read B.
+
+Start: $D0 = \text{closure}(\lbrace0\rbrace) = \lbrace0, 1, 2, 4, 6, 7\rbrace$.
+
+<div style="font-size:0.72em">
+
+| from | reads | advance | close | to |
+| :-: | :-: | --- | --- | --- |
+| D0 | A | {3} | {1, 2, 3, 4, 5, 6, 7} | **D1, new** |
+| D0 | B | {5, 8} | {1, 2, 4, 5, 6, 7, 8, 9} | **D2, new**, accepts (holds 9) |
+| D1 | A | {3} | {1, 2, 3, 4, 5, 6, 7} | D1, found |
+| D1 | B | {5, 8} | {1, 2, 4, 5, 6, 7, 8, 9} | D2, found |
+| D2 | A | {3} | {1, 2, 3, 4, 5, 6, 7} | D1, found |
+| D2 | B | {5, 8} | {1, 2, 4, 5, 6, 7, 8, 9} | D2, found |
+
+</div>
+
+Each row is one simulation step, done once. No new set after D2: three DFA states.
 
 --
 
@@ -56,13 +79,17 @@ No DFA has fewer than $2^k$ states: two different $k$-letter strings differ some
 
 ## Kleene's theorem
 
+<div class="thm"><span class="tag">Theorem (Kleene, 1951)</span>
+
 Regular expressions, NFAs and DFAs describe **the same** languages: the **regular** languages.
+
+</div>
 
 - regex → NFA: Thompson's construction, linear size
 - NFA → DFA: the subset construction, up to $2^m$ states
 - DFA → regex: state elimination (not covered here)
 
-$\{\mathtt{A}^n\mathtt{B}^n\}$ is not regular, so no regex, NFA or DFA recognizes it.
+$\lbrace\mathtt{A}^n\mathtt{B}^n\rbrace$ is not regular, so no regex, NFA or DFA recognizes it.
 
 --
 

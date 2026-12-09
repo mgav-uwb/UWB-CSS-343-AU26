@@ -18,11 +18,13 @@
 
 ## A pattern names a set of strings
 
-- an **alphabet**: the characters, here A, B, C, D
-- a **regular expression** $R$ describes a set of strings, its **language** $L(R)$
-- $R$ **matches** a text when the whole text is in $L(R)$
+<div class="def"><span class="tag">Definition (regular expression, language)</span>
 
-`A*B` describes $\{\mathtt{B}, \mathtt{AB}, \mathtt{AAB}, \ldots\}$: it matches `AAB`, not `AABA`.
+A **regular expression** $R$ over an **alphabet** (here A, B, C, D) describes a set of strings, its **language** $L(R)$. $R$ **matches** a text when the whole text is in $L(R)$.
+
+</div>
+
+`A*B` describes $\lbrace\mathtt{B}, \mathtt{AB}, \mathtt{AAB}, \ldots\rbrace$: it matches `AAB`, not `AABA`.
 
 --
 
@@ -34,7 +36,7 @@
 | union | `A\|B` | a string from either |
 | closure | `A*` | zero or more strings from `A`, one after another |
 
-Parentheses group: `(AB)*` is $\{\varepsilon, \mathtt{AB}, \mathtt{ABAB}, \ldots\}$, where $\varepsilon$ is the empty string.
+Parentheses group: `(AB)*` is $\lbrace\varepsilon, \mathtt{AB}, \mathtt{ABAB}, \ldots\rbrace$, where $\varepsilon$ is the empty string.
 
 --
 
@@ -114,7 +116,7 @@ None adds power. The course's NFA builder takes letters, concatenation, `*`, `( 
 
 ## What a regex cannot describe
 
-$\{\mathtt{A}^n\mathtt{B}^n : n \ge 0\}$, equal numbers of A and B, is **not** regular.
+$\lbrace\mathtt{A}^n\mathtt{B}^n : n \ge 0\rbrace$ is **not** regular.
 
 - a matcher with finitely many states $k$ reads $\mathtt{A}^0, \mathtt{A}^1, \ldots, \mathtt{A}^k$: $k + 1$ prefixes, so two of them, $\mathtt{A}^i$ and $\mathtt{A}^j$ with $i \ne j$, end in the **same state**
 - from there it reads $\mathtt{B}^i$ and gives the same verdict to $\mathtt{A}^i\mathtt{B}^i$ and $\mathtt{A}^j\mathtt{B}^i$: wrong for one of them

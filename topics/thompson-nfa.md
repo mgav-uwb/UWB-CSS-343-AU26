@@ -115,17 +115,25 @@ The star is seen **one step early**: at the end of its operand, `lp..i`.
 
 ## The scan of (A\*B|AC)D
 
-| $i$ | `re[i]` | stack after | ε-edges added |
-| --: | :-: | --- | --- |
-| 0, 1 | `(` `(` | 0, then 0 1 | 0→1, 1→2 |
-| 2 | `A` | 0 1 | 2→3, 3→2 (a `*` follows) |
-| 3 | `*` | 0 1 | 3→4 |
-| 4 | `B` | 0 1 | |
-| 5 | `\|` | 0 1 5 | |
-| 6, 7 | `A` `C` | 0 1 5 | |
-| 8 | `)` | 0 | 1→6, 5→8, 8→9 |
-| 9 | `D` | 0 | |
-| 10 | `)` | (empty) | 10→11 |
+<div style="font-size:0.6em">
+
+| $i$ | `re[i]` | the code runs | `lp` | stack after | ε-edges added |
+| --: | :-: | --- | --: | --- | --- |
+| 0 | `(` | push 0 | 0 | 0 | 0→1 fall through |
+| 1 | `(` | push 1 | 1 | 0 1 | 1→2 fall through |
+| 2 | `A` | match edge 2→3; a `*` follows | 2 | 0 1 | 2→3 skip, 3→2 repeat |
+| 3 | `*` | | 3 | 0 1 | 3→4 fall through |
+| 4 | `B` | match edge 4→5 | 4 | 0 1 | |
+| 5 | `\|` | push 5 | 5 | 0 1 5 | |
+| 6 | `A` | match edge 6→7 | 6 | 0 1 5 | |
+| 7 | `C` | match edge 7→8 | 7 | 0 1 5 | |
+| 8 | `)` | pop `\|` 5, then `(` 1 | 1 | 0 | 1→6 fork, 5→8 jump, 8→9 fall through |
+| 9 | `D` | match edge 9→10 | 9 | 0 | |
+| 10 | `)` | pop `(` 0 | 0 | (empty) | 10→11 fall through |
+
+</div>
+
+One row per character of `((A*B|AC)D)`: nine ε-edges, five match edges.
 
 --
 

@@ -18,9 +18,11 @@
 
 ## A deterministic finite automaton
 
-- finitely many **states**, one of them the **start**
-- some states **accept** (double circle)
-- exactly **one** edge out of each state for each character
+<div class="def"><span class="tag">Definition (DFA: deterministic finite automaton)</span>
+
+Finitely many **states**, one of them the **start**, some of them **accepting** (double circle), and exactly **one** edge out of each state for each character.
+
+</div>
 
 <div><img src="../../topics/figures/strings/str-re-dfa-ends0.svg" style="height:105px" alt="
    two states: A (start) and B (accepting)
@@ -69,9 +71,13 @@ Run it on `0110`, on `111`, and on the empty string.
 
 ## Nondeterminism
 
-An **NFA** may have several edges for one character, and **ε-edges** taken without reading. It accepts if **some** path reads the whole text and ends in an accepting state.
+<div class="def"><span class="tag">Definition (NFA: nondeterministic finite automaton)</span>
 
-<div><img src="../../topics/figures/strings/str-nfa-astarb-wrapped.svg" style="height:150px" alt="
+A state may have several edges for one character, and **ε-edges** taken without reading. It accepts a text if **some** path reads all of it and ends in an accepting state.
+
+</div>
+
+<div><img src="../../topics/figures/strings/str-nfa-astarb-wrapped.svg" style="height:108px" alt="
    the NFA for (A*B), states 0 to 5, 5 accepting
    epsilon-edges 0->1, 1->2, 2->1, 2->3, 4->5; match edges 1 -A-> 2, 3 -B-> 4"></div>
 
