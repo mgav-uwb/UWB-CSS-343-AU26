@@ -1,6 +1,6 @@
 <!--
   TOPIC · From NFA to DFA, and Kleene's theorem.
-  Teaches: the subset construction (each DFA state a set of NFA states, the simulation precomputed), on (A|B)*B, then unrolled one row per set and letter; minimizing to two states; Kleene's theorem; which machine to use (the DFA's up to 2^m states). The blowup example (the k-th character from the end, 2^k states) is in the last slide's note only.
+  Teaches: the subset construction (each DFA state a set of NFA states, the simulation precomputed), on (A|B)*B, then unrolled one row per set and letter; minimizing to two states; Kleene's theorem; which machine to use (the DFA's up to 2^m states, and the k-th-letter-from-the-end example stated without proof).
   Needs:   NFA simulation.
   Demos:   none on the slides (the registry's nfa2dfa, two stacked panels, does not fit one); figures str-re-dfa-abstarb, str-re-dfa-min (tools/gen-string-figures.mjs)
   Program: code/regex/nfa.cpp (subset construction counts)
@@ -88,5 +88,7 @@ $\lbrace\mathtt{A}^n\mathtt{B}^n\rbrace$ is not regular, so no regex, NFA or DFA
 | DFA | up to $2^m$ states | $\Theta(n)$ |
 | DFA built lazily, as text arrives | only the states reached | $\Theta(n)$ plus the states built |
 
-GNU grep and RE2 build the DFA lazily: only the states the text reaches.
+The DFA can be **exponentially** larger: for "the $k$-th letter from the end is A", the NFA has $5k + 5$ states, the DFA $2^k + 1$.
+
+GNU grep and RE2 build the DFA lazily, as text arrives.
 
