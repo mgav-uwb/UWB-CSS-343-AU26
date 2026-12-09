@@ -79,22 +79,22 @@ The ε-edges are a directed graph in adjacency lists; the match edges need no st
 ```cpp
     // ... buildNFA, continued
     for (int i = 0; i < m; i++) {
-        int lp = i;                             // start of the atom ending at i
+        int leftParenPos = i;                   // start of the atom ending at i
         if (re[i] == '(' || re[i] == '|') ops.push_back(i);
         else if (re[i] == ')') {
             int orPos = ops.back(); ops.pop_back();
             if (re[orPos] == '|') {             // wire the alternation
-                lp = ops.back(); ops.pop_back();
-                nfa.eps[lp].push_back(orPos + 1);
+                leftParenPos = ops.back(); ops.pop_back();
+                nfa.eps[leftParenPos].push_back(orPos + 1);
                 nfa.eps[orPos].push_back(i);
             } else {
-                lp = orPos;
+                leftParenPos = orPos;
             }
         }
         // ... the loop body continues on the next slide
 ```
 
-At `)`: a `|` on the stack gets its fork `(`→ after the `|`, and its jump `|`→`)`.
+At `)`: the fork `(`→ after the `|`, the jump `|`→`)`. **One** `|` per group: write `(A|(B|C))`.
 
 --
 
@@ -102,9 +102,9 @@ At `)`: a `|` on the stack gets its fork `(`→ after the `|`, and its jump `|`�
 
 ```cpp
         // ... the loop body, continued
-        if (i < m - 1 && re[i + 1] == '*') {    // closure around lp..i
-            nfa.eps[lp].push_back(i + 1);
-            nfa.eps[i + 1].push_back(lp);
+        if (i < m - 1 && re[i + 1] == '*') {    // a * follows: closure
+            nfa.eps[leftParenPos].push_back(i + 1);
+            nfa.eps[i + 1].push_back(leftParenPos);
         }
         if (re[i] == '(' || re[i] == '*' || re[i] == ')')
             nfa.eps[i].push_back(i + 1);        // fall through a metacharacter
@@ -113,7 +113,7 @@ At `)`: a `|` on the stack gets its fork `(`→ after the `|`, and its jump `|`�
 }
 ```
 
-The star is seen **one step early**: at the end of its operand, `lp..i`.
+The star is seen **one step early**: at the end of its operand, `leftParenPos..i`.
 
 --
 
@@ -121,7 +121,7 @@ The star is seen **one step early**: at the end of its operand, `lp..i`.
 
 <div style="font-size:0.6em">
 
-| $i$ | `re[i]` | the code runs | `lp` | stack after | ε-edges added |
+| $i$ | `re[i]` | the code runs | `leftParenPos` | stack after | ε-edges added |
 | --: | :-: | --- | --: | --- | --- |
 | 0 | `(` | push 0 | 0 | 0 | 0→1 fall through |
 | 1 | `(` | push 1 | 1 | 0 1 | 1→2 fall through |
