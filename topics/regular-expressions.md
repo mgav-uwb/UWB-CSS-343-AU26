@@ -93,14 +93,19 @@ Over the alphabet A, B: every string that **contains** `AB`.
 
 ## Shorthand
 
+<div style="font-size:0.85em">
+
 | shorthand | means | with the three operations |
 | --- | --- | --- |
 | `A+` | one or more | `AA*` |
 | `A?` | zero or one | `(A\|ε)` |
+| `A{k}`, or $\mathtt{A}^k$ | exactly $k$ | $k$ copies concatenated: `A{3}` is `AAA` |
 | `[A-D]` | one of a range | `(A\|B\|C\|D)` |
-| `.` | any one character | a union of the whole alphabet |
+| `.` | any character | a union of the whole alphabet |
 
-None adds power. The course's NFA builder takes letters, concatenation, `*`, `( )` and one `|` per group.
+</div>
+
+None adds power. A **fixed** $k$ is fine; $\mathtt{A}^n\mathtt{B}^n$ for every $n$ is not (the last slide). The course's NFA builder takes letters, concatenation, `*`, `( )` and one `|` per group.
 
 --
 

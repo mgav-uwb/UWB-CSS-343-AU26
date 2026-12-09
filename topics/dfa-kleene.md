@@ -66,7 +66,7 @@ Two states: "does not end in B" and "ends in B". The minimal DFA of a language i
 
 ## The blowup
 
-The $k$-th character from the end is A: `(A|B)*A`, then $k - 1$ copies of `(A|B)`.
+The $k$-th character from the end is A: `(A|B)*A(A|B)`$^{k-1}$, that is `(A|B)*A`, then $k - 1$ copies of `(A|B)`.
 
 | $k$ | 1 | 2 | 3 | 4 | 5 |
 | --- | --: | --: | --: | --: | --: |
