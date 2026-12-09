@@ -67,15 +67,17 @@ NFA buildNFA(const string& pattern) {
     const string& re = nfa.re;
     int m = nfa.m;
     vector<int> ops;                            // positions of ( and |
+    // ... the scan over re: the next two slides
 ```
 
 The ε-edges are a directed graph in adjacency lists; the match edges need no storage.
 
 --
 
-## The scan: parentheses and bars
+## The scan: `(`, `|` and `)`
 
 ```cpp
+    // ... buildNFA, continued
     for (int i = 0; i < m; i++) {
         int lp = i;                             // start of the atom ending at i
         if (re[i] == '(' || re[i] == '|') ops.push_back(i);
@@ -89,6 +91,7 @@ The ε-edges are a directed graph in adjacency lists; the match edges need no st
                 lp = orPos;
             }
         }
+        // ... the loop body continues on the next slide
 ```
 
 At `)`: a `|` on the stack gets its fork `(`→ after the `|`, and its jump `|`→`)`.
@@ -98,6 +101,7 @@ At `)`: a `|` on the stack gets its fork `(`→ after the `|`, and its jump `|`�
 ## The scan: stars and fall-through
 
 ```cpp
+        // ... the loop body, continued
         if (i < m - 1 && re[i + 1] == '*') {    // closure around lp..i
             nfa.eps[lp].push_back(i + 1);
             nfa.eps[i + 1].push_back(lp);
